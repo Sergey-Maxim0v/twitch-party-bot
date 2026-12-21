@@ -7,6 +7,8 @@ import { useAuth } from '../../../features/auth/hooks/useAuth.ts'
 import { ChannelSelectToggle } from '../../../features/auth/components/ChannelSelectToggle.tsx'
 import { LogoutToggle } from '../../../features/auth/components/LogoutToggle.tsx'
 import { Version } from './Version.tsx'
+import { InstallToggle } from '../../../features/pwa/components/InstallToggle.tsx'
+import { PWA_INSTALL_VARIANTS } from '../../../constants/pwa.constants.ts'
 
 /**
  * Шапка приложения: логотип, состояние подключения, профиль и меню аккаунта.
@@ -58,6 +60,10 @@ export const Header: FC = () => {
 
                 <li className="p-0">
                   <ThemeToggle />
+                </li>
+
+                <li className="p-0">
+                  <InstallToggle variant={PWA_INSTALL_VARIANTS.MENU} />
                 </li>
 
                 <li className="p-0">

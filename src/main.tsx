@@ -6,6 +6,7 @@ import { ErrorBoundary } from './components/error-boundary/components/ErrorBound
 import { FrameBlockedScreen } from './components/FrameBlockedScreen.tsx'
 import { ERROR_SOURCES } from './constants/error.constants.ts'
 import { clearLegacyAuthSession } from './features/auth/utils/clearLegacyAuthSession.ts'
+import { registerPwaSW } from './pwa/registerSW.ts'
 import { installGlobalErrorHandlers, reportError } from './utils/errorReporter.ts'
 import { isFramed } from './utils/isFramed.ts'
 
@@ -18,6 +19,8 @@ if (isFramed()) {
 } else {
   clearLegacyAuthSession()
   installGlobalErrorHandlers()
+  // PWA: регистрация SW; обновление активируется при следующем холодном запуске.
+  registerPwaSW()
 
   root.render(
     <StrictMode>

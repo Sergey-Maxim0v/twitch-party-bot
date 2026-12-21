@@ -59,11 +59,25 @@ You can run the application in two ways:
 
 ---
 
+## Install as a PWA
+
+You can install the app from a supported browser and launch it in a separate window without the browser address bar. Use the install button on the welcome screen; after signing in, find it in the profile menu. If the browser provides a native install prompt, the app opens it. Otherwise, the app shows a short guide for recognized platforms:
+
+* **Android:** open the browser menu and choose the install or add-to-home-screen option.
+* **iPhone/iPad:** open the Share menu and choose **Add to Home Screen**.
+* **Desktop Chromium browsers:** use the install icon in the address bar (for example, Chrome, Chromium, Edge, Opera, or Brave).
+
+Available actions depend on the browser and platform. In browsers where the app cannot provide a native install prompt or a matching guide, install controls are hidden. This only limits PWA installation: the web app itself can still work in a modern browser with WebSocket and Web Worker support. Use the published HTTPS version to install the app; local development does not exercise the production service worker.
+
+PWA **offline use is not supported and is not a project goal**. The service worker caches some static app files, but this does not provide a reliable offline launch or allow the bot to work without a network connection. Signing in, retrieving the Twitch profile, and communicating with Twitch require internet access.
+
+---
+
 ## Architecture & Design Principles
 
 * **Custom IRC client:** a lightweight Twitch IRC implementation instead of third-party libraries — handshake, connection keep-alive, switching channels on the fly, and automatic reconnection after a network drop.
 * **Stable connection:** heartbeat timers run in a Web Worker so the browser does not throttle them in an inactive tab, and a half-open connection is detected and recreated automatically.
-* **Twitch OAuth sign-in:** the sign-in redirects the current tab to Twitch. The token and session profile are stored inside the tab only.
+* **Twitch OAuth sign-in:** sign-in redirects the current app context to Twitch. OAuth session data is stored in `sessionStorage` for the current browser tab or installed PWA window.
 * **Modular codebase:** the logic is split into independent parts (auth, queue, notifications, settings), with infrastructure services (sockets, Twitch IRC) kept separate.
 * **Recovery from failures:** if something breaks, a recovery screen with a reload button is shown instead of a blank page, and a failing panel does not take the other panels down.
 
@@ -72,11 +86,11 @@ You can run the application in two ways:
 ## Limitations & Privacy
 
 * **No backend.** The app runs entirely in the browser: the bot reads and sends messages directly through Twitch IRC. No third-party servers are involved, and no analytics or trackers are used.
-* **Local data only.** The OAuth token is stored in the current tab's session, while the queue and settings are kept in the browser's `localStorage`. Clearing site data resets everything, while logging out only clears the session.
+* **Local data only.** The OAuth token is stored in `sessionStorage` for the current app context (browser tab or PWA window), while the queue and settings are kept in the browser's `localStorage`. Clearing site data resets everything, while logging out only clears the session.
 * **If the browser blocks Web Storage** (for example, in a sandboxed iframe), the app keeps working in memory: data is not preserved between reloads, and a warning is shown.
 * **Clickjacking protection.** The app does not start inside an iframe and shows a warning instead of the bot UI.
-* **The bot runs only while the tab is open.** If you close the tab or the browser, the bot will stop responding in the chat. You need to keep the tab open during the stream. You can minimize the window.
-* **No cross-device sync.** The queue and settings are shared only between tabs of the same browser.
+* **The bot runs only while the app is open.** This can be a browser tab or a separate installed PWA window. If you close the tab or app window, the bot will stop responding in chat; keep the app open during the stream. You can minimize it.
+* **No cross-device sync.** The queue and settings are stored in the browser for this app and are not synchronized between devices.
 * **Switching channels resets queue data.** The queue, waiting list, and history belong to the selected channel and are cleared when you switch channels.
 * **Token lifetime.** The Twitch token expires after a limited time and is not refreshed automatically. When it expires or is revoked, the app explains what happened and asks you to sign in again; the selected channel and settings are preserved.
 * **Twitch warnings (`/warn`) are not displayed.** Warnings are delivered through Twitch web chat and EventSub, not IRC, so the app never receives them. If the account receives a warning, sending messages may be blocked until it is acknowledged on the Twitch website; the warning must be acknowledged manually in the channel's web chat. Slash commands other than `/me` are not supported in the input field and are sent as plain text.
@@ -86,7 +100,7 @@ You can run the application in two ways:
 ## Dependencies
 
 - **[React 19](https://react.dev) & [TypeScript](https://typescriptlang.org):** Frontend foundation built with React and TypeScript.
-- **[Vite 8](https://vite.dev):** Build tool and development server.
+- **[Vite 8](https://vite.dev) and [vite-plugin-pwa](https://vite-pwa-org.netlify.app/):** Build tool, development server, and PWA manifest/service worker generation.
 - **[Tailwind CSS v4](https://tailwindcss.com) & [DaisyUI v5](https://daisyui.com):** Styling stack for UI components, themes, and the design system.
 - **[@dnd-kit](https://dnd-kit.com):** Primitives for drag-and-drop player reordering.
 - **[ESLint](https://eslint.org) & [Simple Git Hooks](https://github.com/toplenboren/simple-git-hooks):** Static code analysis and TypeScript type checking on the pre-commit hook.
@@ -137,7 +151,9 @@ npm run preview
 │   │   ├── chanel-info/         # Streamer channel information
 │   │   ├── queue/               # Queue state management and player lists
 │   │   ├── queue-notification/  # Dispatcher for sending trigger notifications to chat
-│   │   └── queue-settings/      # QueueSettings configuration interface
+│   │   ├── queue-settings/      # QueueSettings configuration interface
+│   │   └── pwa/                 # Install state, controls, and PWA instructions
+│   ├── pwa/                     # Service worker registration
 │   ├── hooks/                   # Custom reusable React hooks
 │   ├── services/                # Low-level infrastructure services
 │   │   ├── socket/              # WebSocket integration layer and event bus

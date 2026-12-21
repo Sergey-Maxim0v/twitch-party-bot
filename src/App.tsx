@@ -11,29 +11,32 @@ import { QueueSettingsProvider } from './features/queue-settings/context/QueueSe
 import { QueueProvider } from './features/queue/context/QueueProvider.tsx'
 import { TwitchChatProvider } from './services/twitch/context/TwitchChatProvider.tsx'
 import { QueueNotificationProvider } from './features/queue-notification/context/QueueNotificationProvider.tsx'
+import { PwaInstallProvider } from './features/pwa/context/PwaInstallProvider.tsx'
 
 export const App = () => (
   <SocketProvider>
-    <AuthProvider>
-      <SocketInitializer />
+    <PwaInstallProvider>
+      <AuthProvider>
+        <SocketInitializer />
 
-      <ChannelInfoProvider>
-        <PageLayout>
-          <AppLogsProvider>
-            <ProtectedView fallback={<WelcomeScreen />}>
-              <QueueSettingsProvider>
-                <TwitchChatProvider>
-                  <QueueNotificationProvider>
-                    <QueueProvider>
-                      <StreamerWorkspace />
-                    </QueueProvider>
-                  </QueueNotificationProvider>
-                </TwitchChatProvider>
-              </QueueSettingsProvider>
-            </ProtectedView>
-          </AppLogsProvider>
-        </PageLayout>
-      </ChannelInfoProvider>
-    </AuthProvider>
+        <ChannelInfoProvider>
+          <PageLayout>
+            <AppLogsProvider>
+              <ProtectedView fallback={<WelcomeScreen />}>
+                <QueueSettingsProvider>
+                  <TwitchChatProvider>
+                    <QueueNotificationProvider>
+                      <QueueProvider>
+                        <StreamerWorkspace />
+                      </QueueProvider>
+                    </QueueNotificationProvider>
+                  </TwitchChatProvider>
+                </QueueSettingsProvider>
+              </ProtectedView>
+            </AppLogsProvider>
+          </PageLayout>
+        </ChannelInfoProvider>
+      </AuthProvider>
+    </PwaInstallProvider>
   </SocketProvider>
 )

@@ -2,6 +2,7 @@ import { type FC } from 'react'
 import { LuClockAlert, LuTwitch } from 'react-icons/lu'
 import { useAuth } from '../../features/auth/hooks/useAuth.ts'
 import { TWITCH_AUTH_UI_MESSAGES } from '../../constants/auth.constants.ts'
+import { InstallPromo } from '../../features/pwa/components/InstallPromo.tsx'
 
 /**
  * Экран-приглашение к авторизации через Twitch.
@@ -42,6 +43,8 @@ export const WelcomeScreen: FC = () => {
           <LuTwitch className="text-lg" />
           Авторизоваться через Twitch
         </button>
+
+        <InstallPromo />
 
         {!isStoragePersistent && (
           <p className="text-xs text-warning max-w-sm">
