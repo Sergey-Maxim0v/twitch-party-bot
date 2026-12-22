@@ -6,14 +6,15 @@ import { TWITCH_CHAT_ACCESS_STATUSES } from '../../socket/types.ts'
 import { CHAT_INPUT_STYLES, TWITCH_CHAT_STATUS_BUTTON_CLASSES } from '../../../constants/ui.constants.ts'
 
 interface ChatInputProps {
-  onSendMessage: (text: string) => boolean;
   actions?: ReactNode;
+  disabled?: boolean;
+  onSendMessage: (text: string) => boolean;
 }
 
 /**
  * Поле ввода и отправки сообщения в чат Twitch.
  */
-export const ChatInput = ({ onSendMessage, actions }: ChatInputProps) => {
+export const ChatInput = ({ actions, disabled = false, onSendMessage }: ChatInputProps) => {
   const [value, setValue] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const [isOverflowed, setIsOverflowed] = useState(false)
@@ -84,12 +85,13 @@ export const ChatInput = ({ onSendMessage, actions }: ChatInputProps) => {
                     focus:outline-none placeholder-base-content/40 resize-none
                     min-h-8 max-h-32 py-1.5 leading-relaxed scrollbar-thin
                     ${isOverflowed ? 'overflow-y-auto' : 'overflow-hidden'}`}
+          disabled={disabled}
           maxLength={TWITCH_CHAT_MESSAGE_MAX_LENGTH}
           minLength={TWITCH_CHAT_MESSAGE_MIN_LENGTH}
           name="chat-message"
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          placeholder="Отправить сообщение"
+          placeholder={disabled ? 'Чат недоступен' : 'Отправить сообщение'}
           ref={textareaRef}
           rows={1}
           value={value}
@@ -100,7 +102,7 @@ export const ChatInput = ({ onSendMessage, actions }: ChatInputProps) => {
 
           <button
             className={`btn btn-sm btn-square transition-colors duration-200 ${buttonStatusClass}`}
-            disabled={!value.trim()}
+            disabled={disabled || !value.trim()}
             title="Отправить"
             type="submit"
           >

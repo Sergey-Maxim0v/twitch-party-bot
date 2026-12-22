@@ -1,7 +1,8 @@
 import { type FC } from 'react'
-import { LuRefreshCw, LuTwitch } from 'react-icons/lu'
+import { LuPlus, LuRefreshCw, LuTwitch } from 'react-icons/lu'
 import { useAuth } from '../hooks/useAuth.ts'
 import { Avatar } from '../../../components/Avatar.tsx'
+import { TWITCH_MANUAL_MODE_UI_MESSAGES } from '../../../constants/auth.constants.ts'
 
 /**
  * Кнопка-переключатель активного канала чата.
@@ -9,8 +10,8 @@ import { Avatar } from '../../../components/Avatar.tsx'
  */
 export const ChannelSelectToggle: FC = () => {
   const {
-    session,
     activeChannel,
+    hasSelectedChannel,
     activeChannelDisplayName,
     activeChannelAvatar,
     openChannelModal,
@@ -29,24 +30,36 @@ export const ChannelSelectToggle: FC = () => {
         <span className="opacity-60 font-medium shrink-0">канал:</span>
 
         <div className="flex items-center gap-1.5 min-w-0 truncate">
-          {activeChannelAvatar && (
-            <Avatar
-              alt={activeChannelDisplayName || 'Аватар канала'}
-              ringClassName="ring-primary/20"
-              src={activeChannelAvatar}
-            />
+          {hasSelectedChannel ? (
+            <>
+              {activeChannelAvatar && (
+                <Avatar
+                  alt={activeChannelDisplayName || 'Аватар канала'}
+                  ringClassName="ring-primary/20"
+                  src={activeChannelAvatar}
+                />
+              )}
+              <span className="font-bold text-primary truncate">
+                {activeChannelDisplayName || activeChannel}
+              </span>
+            </>
+          ) : (
+            <span className="font-bold text-base-content/60 truncate">
+              {TWITCH_MANUAL_MODE_UI_MESSAGES.CHANNEL_NOT_SELECTED}
+            </span>
           )}
-          <span className="font-bold text-primary truncate">
-            {activeChannelDisplayName || activeChannel || session?.login}
-          </span>
         </div>
       </div>
 
       <span
         className="badge badge-sm font-medium opacity-70 flex items-center gap-1 text-xs shrink-0"
       >
-        <LuRefreshCw className="text-[10px] animate-pulse" />
-        <span>Сменить</span>
+        {hasSelectedChannel ? (
+          <LuRefreshCw className="text-[10px] animate-pulse" />
+        ) : (
+          <LuPlus className="text-[10px]" />
+        )}
+        <span>{hasSelectedChannel ? 'Сменить' : TWITCH_MANUAL_MODE_UI_MESSAGES.SELECT_CHANNEL}</span>
       </span>
     </div>
   )

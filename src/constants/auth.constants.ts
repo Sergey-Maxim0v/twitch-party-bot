@@ -97,6 +97,18 @@ export const TWITCH_LOGOUT_UI_MESSAGES = {
 } as const
 
 /**
+ * Тексты ручного режима при отсутствии выбранного канала.
+ */
+export const TWITCH_MANUAL_MODE_UI_MESSAGES = {
+  UNAUTHENTICATED: 'Приложение работает в ручном режиме. Чтобы подключить чат, войдите через Twitch и выберите канал.',
+  NO_CHANNEL: 'Приложение работает в ручном режиме. Чтобы подключить чат, выберите канал.',
+  SELECT_CHANNEL: 'Выбрать канал',
+  CHANNEL_NOT_SELECTED: 'не выбран',
+  ACCOUNT_NOT_AUTHENTICATED: 'не авторизован',
+  CHANNEL_MODAL_HINT: 'Можно закрыть это окно и поработать в ручном режиме — канал можно выбрать позже.',
+} as const
+
+/**
  * Статусы проверки OAuth-токена.
  */
 export const TWITCH_TOKEN_VALIDATION_STATUSES = {

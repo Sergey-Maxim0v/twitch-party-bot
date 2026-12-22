@@ -29,9 +29,11 @@ import { APP_LOG_TWITCH_ACTOR } from '../../../constants/app-logs.constants.ts'
  */
 export const useTwitchChatManager = () => {
   const socketContext = useSocketContext()
-  const { session } = useAuth()
+  const { session, isAuthenticated, hasSelectedChannel } = useAuth()
   const { pushLog } = useAppLogs()
   const [commandEmitter] = useState(() => createMessageEmitter())
+
+  const isTwitchActive = isAuthenticated && hasSelectedChannel && !!session?.accessToken
 
   const subscribeToChatCommands = useCallback(
     (handler: MessageCallback) => commandEmitter.subscribe(handler),
@@ -85,7 +87,7 @@ export const useTwitchChatManager = () => {
       return false
     }
 
-    if (!socketContext || !client) {
+    if (!isTwitchActive || !socketContext || !client) {
       return fail(CHAT_SEND_FAIL_REASONS.NOT_INITIALIZED)
     }
 
@@ -96,7 +98,7 @@ export const useTwitchChatManager = () => {
     registerPendingMessage(message, { ...options, onFailed: handleFailure })
 
     return true
-  }, [registerPendingMessage, socketContext, client, pushLog])
+  }, [isTwitchActive, registerPendingMessage, socketContext, client, pushLog])
 
   // Смена канала сбрасывает очередь подтверждения: подтверждения от прежнего канала не придут
   useTwitchChannelChange(client, () => {
@@ -131,6 +133,8 @@ export const useTwitchChatManager = () => {
    * Обрабатывает входящее IRC-сообщение.
    */
   const handleIncomingMessage = useCallback((message: ParsedIrcMessage) => {
+    if (!isTwitchActive) return
+
     handleSocketActivity(message.command)
 
     updateChatAccess({
@@ -153,6 +157,7 @@ export const useTwitchChatManager = () => {
     commandEmitter.emit(processedMessage)
   }, [
     commandEmitter,
+    isTwitchActive,
     handleSocketActivity,
     handleModerationAndEvents,
     handleStandardMessage,
@@ -177,7 +182,7 @@ export const useTwitchChatManager = () => {
     incomingMessageRef.current(message)
   }, [])
 
-  useTwitchSubscription(stableSubscriptionCallback)
+  useTwitchSubscription(stableSubscriptionCallback, { enabled: isTwitchActive })
 
   return {
     messages,

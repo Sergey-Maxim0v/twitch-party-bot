@@ -32,28 +32,24 @@ export const QueueControls: FC<ClassNameProps> = ({ className = '' }) => {
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       <button
-        className={`btn btn-block btn-sm h-10 min-h-10 justify-start gap-2 rounded-xl border px-3
-          font-semibold shadow-sm transition-all duration-200 active:scale-[0.99] ${toggleButtonClass}`}
+        className={`btn btn-block btn-sm h-10 min-h-10 justify-center gap-2 rounded-xl border px-3 font-semibold shadow-sm transition-all duration-200 active:scale-[0.99] ${toggleButtonClass}`}
         onClick={handleQueueToggle}
         type="button"
       >
         <span
-          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg
-            ${isQueueOpen ? 'bg-error/15' : 'bg-primary-content/15'}`}
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
+            isQueueOpen ? 'bg-error/15' : 'bg-primary-content/15'
+          }`}
         >
           <LuPower className="h-3.5 w-3.5" />
         </span>
-        <span className="truncate">{isQueueOpen ? QUEUE_COMMAND_LABELS.stop : QUEUE_COMMAND_LABELS.start}</span>
-        <span
-          className={`ml-auto h-1.5 w-1.5 shrink-0 rounded-full
-            ${isQueueOpen ? 'animate-pulse bg-error' : 'bg-primary-content/80'}`}
-        />
+        <span className="truncate">
+          {isQueueOpen ? QUEUE_COMMAND_LABELS.stop : QUEUE_COMMAND_LABELS.start}
+        </span>
       </button>
 
       <button
-        className="btn btn-block btn-sm h-10 min-h-10 justify-start gap-2 rounded-xl border border-base-300/70
-          bg-base-100/50 px-3 font-semibold text-base-content/70 shadow-none transition-all duration-200
-          hover:border-primary/30 hover:bg-primary/10 hover:text-primary active:scale-[0.99]"
+        className="btn btn-block btn-sm h-10 min-h-10 justify-center gap-2 rounded-xl border border-base-300/70 bg-base-100/50 px-3 font-semibold text-base-content/70 shadow-none transition-all duration-200 hover:border-primary/30 hover:bg-primary/10 hover:text-primary active:scale-[0.99]"
         onClick={handleFinishActiveQueue}
         type="button"
       >

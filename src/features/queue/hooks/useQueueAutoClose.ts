@@ -53,6 +53,11 @@ export const useQueueAutoClose = ({
       })
     }
 
+    // Офлайн-действия не должны отправлять накопленные уведомления при первом подключении.
+    if (previousChannel === null && activeChannel !== null) {
+      clearBuffer()
+    }
+
     if (!isQueueOpen) return
 
     // Очередь, сохранённая до появления привязки к каналу, остаётся открытой на текущем канале.

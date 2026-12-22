@@ -38,6 +38,7 @@
 
 ## Features
 
+* **Manual mode without sign-in:** queue, settings, and logs are available without Twitch authorization; reading and sending chat requires signing in and selecting a channel.
 * **Built-in Twitch chat:** message history, role highlighting, colored nicknames, Twitch emotes, system notifications, and deleted-message display.
 * **Logs panel:** network events, app state, queue changes, and chat command attempts (including refusals).
 * **Queue management:** active roster, waiting list, history, and drag-and-drop player reordering.
@@ -53,7 +54,7 @@
 
 You can run the application in two ways:
 
-* **🚀 Quick Launch (Recommended):** The app is already deployed and ready to go on GitHub Pages: **[sergey-maxim0v.github.io/twitch-party-bot](https://sergey-maxim0v.github.io/twitch-party-bot/)**. Just open the link, log in with your Twitch account (the bot only requires permissions to read and send chat messages), and select the channel where the bot should operate.
+* **🚀 Quick Launch (Recommended):** The app is already deployed and ready to go on GitHub Pages: **[sergey-maxim0v.github.io/twitch-party-bot](https://sergey-maxim0v.github.io/twitch-party-bot/)**. Just open the link. You can set up the queue and settings without signing in; to let the bot read and send chat messages, sign in with Twitch (only chat read/send permissions are required) and select a channel.
 * **🛠 Local Setup:** You can run the project locally on your machine. Clone the repository and register your application in the **[Twitch Developer Console](https://dev.twitch.tv/console)**. When registering, specify the **OAuth Redirect URL** — the address where the app will run (locally, for example, `http://localhost:5173/`; on GitHub Pages, your page URL). Then create a `.env` file in the root directory, set your Client ID (`VITE_TWITCH_CLIENT_ID=your_id`), and run the project following the instructions below.
 * **🍴 Forking the project:** If you deploy your own fork to GitHub Pages, set `VITE_TWITCH_CLIENT_ID` in **Settings → Secrets and variables → Actions → Variables** — the build workflow reads it from there. Also update `base` in `vite.config.ts` (currently `/twitch-party-bot/`) to `/your-repository-name/`, otherwise static assets will not load.
 
@@ -61,7 +62,7 @@ You can run the application in two ways:
 
 ## Install as a PWA
 
-You can install the app from a supported browser and launch it in a separate window without the browser address bar. Use the install button on the welcome screen; after signing in, find it in the profile menu. If the browser provides a native install prompt, the app opens it. Otherwise, the app shows a short guide for recognized platforms:
+You can install the app from a supported browser and launch it in a separate window without the browser address bar. Use the install button in the profile menu. If the browser provides a native install prompt, the app opens it. Otherwise, the app shows a short guide for recognized platforms:
 
 * **Android:** open the browser menu and choose the install or add-to-home-screen option.
 * **iPhone/iPad:** open the Share menu and choose **Add to Home Screen**.
@@ -92,7 +93,7 @@ PWA **offline use is not supported and is not a project goal**. The service work
 * **The bot runs only while the app is open.** This can be a browser tab or a separate installed PWA window. If you close the tab or app window, the bot will stop responding in chat; keep the app open during the stream. You can minimize it.
 * **No cross-device sync.** The queue and settings are stored in the browser for this app and are not synchronized between devices.
 * **Switching channels resets queue data.** The queue, waiting list, and history belong to the selected channel and are cleared when you switch channels.
-* **Token lifetime.** The Twitch token expires after a limited time and is not refreshed automatically. When it expires or is revoked, the app explains what happened and asks you to sign in again; the selected channel and settings are preserved.
+* **Token lifetime.** The Twitch token expires after a limited time and is not refreshed automatically. When it expires or is revoked, the app shows a non-blocking warning and asks you to sign in again. Queue, settings, and logs remain available in manual mode; the selected channel is preserved.
 * **Twitch warnings (`/warn`) are not displayed.** Warnings are delivered through Twitch web chat and EventSub, not IRC, so the app never receives them. If the account receives a warning, sending messages may be blocked until it is acknowledged on the Twitch website; the warning must be acknowledged manually in the channel's web chat. Slash commands other than `/me` are not supported in the input field and are sent as plain text.
 
 ---

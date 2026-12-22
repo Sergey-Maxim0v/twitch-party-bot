@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useSocketContext } from '../../../services/socket/hooks/useSocketContext.ts'
 import { useAppLogs } from './useAppLogs.ts'
 import { APP_LOG_STATUSES, APP_LOG_SOURCES, type AppLogItem } from '../types.ts'
+import { APP_LOG_STARTUP_MESSAGES, APP_LOG_SYSTEM_ACTOR } from '../../../constants/app-logs.constants.ts'
+import { TWITCH_AUTH_STAGES } from '../../../constants/auth.constants.ts'
 import {
   SOCKET_CONNECTION_STATUSES,
   SOCKET_FAILURE_LOG_MESSAGES,
@@ -120,13 +122,15 @@ const getChatAccessLogEntry = (status: ChatAccessStatus, channel: string | null)
  */
 export const useAppLogsObserver = (): void => {
   const { connectionStatus, chatAccessStatus, getClient } = useSocketContext()
-  const { session, userDisplayName } = useAuth()
+  const { session, userDisplayName, isAuthenticated, isLoading, authStage } = useAuth()
   const actorUsername = useActorUsername()
   const { pushLog } = useAppLogs()
 
   const lastStatusRef = useRef(connectionStatus)
   const lastChatAccessRef = useRef(chatAccessStatus)
   const lastUserRef = useRef<string | null>(null)
+  const isStartupLoggedRef = useRef(false)
+  const wasAuthenticatedRef = useRef(false)
 
   const logSystemEvent = useCallback((entry: SystemLogEntry | null): void => {
     if (!entry) return
@@ -138,6 +142,25 @@ export const useAppLogsObserver = (): void => {
       actorUsername,
     })
   }, [pushLog, actorUsername])
+
+  // Приветствие описывает офлайн-режим, поэтому показываем его только
+  // после завершения инициализации авторизации и если сессии не было.
+  useEffect(() => {
+    if (isAuthenticated) {
+      wasAuthenticatedRef.current = true
+      return
+    }
+
+    if (isLoading || authStage !== TWITCH_AUTH_STAGES.IDLE || wasAuthenticatedRef.current || isStartupLoggedRef.current) return
+    isStartupLoggedRef.current = true
+
+    pushLog({
+      message: APP_LOG_STARTUP_MESSAGES.WELCOME,
+      status: APP_LOG_STATUSES.INFO,
+      source: APP_LOG_SOURCES.APPLICATION,
+      actorUsername: APP_LOG_SYSTEM_ACTOR,
+    })
+  }, [isAuthenticated, isLoading, authStage, pushLog])
 
   useEffect(() => {
     const login = session?.login

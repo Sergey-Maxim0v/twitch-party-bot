@@ -198,7 +198,7 @@ export const QUEUE_MARK_LOG_MESSAGE = (label: string, previous: string, current:
 
 /** Значения по умолчанию для журнала настроек из интерфейса. */
 export const QUEUE_SETTINGS_FALLBACKS = {
-  ACTOR: 'Стример',
+  ACTOR: 'Вы',
   GAME: 'Не выбрано',
 } as const
 

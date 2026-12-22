@@ -46,7 +46,7 @@ const createInitialChannelInfo = (): ChannelInfoState => ({
  * Роли приходят в USERSTATE и собственных сообщениях, ограничения — в ROOMSTATE.
  */
 export const useChannelInfoManager = () => {
-  const { activeChannel, session } = useAuth()
+  const { activeChannel, session, isAuthenticated, hasSelectedChannel } = useAuth()
   const { connectionStatus } = useSocketContext()
 
   const [state, setState] = useState<ChannelInfoState>(createInitialChannelInfo)
@@ -96,7 +96,7 @@ export const useChannelInfoManager = () => {
     })
   }, [channel, userLogin])
 
-  useTwitchSubscription(handleIncomingMessage)
+  useTwitchSubscription(handleIncomingMessage, { enabled: isAuthenticated && hasSelectedChannel })
 
   const isCurrentChannel = state.channel === channel
 

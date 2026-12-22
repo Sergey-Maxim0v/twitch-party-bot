@@ -9,13 +9,14 @@ import { usePwaInstall } from '../hooks/usePwaInstall.ts'
 import type { PwaInstallVariant } from '../types/index.ts'
 
 interface InstallToggleProps {
+  className?: string;
   variant?: PwaInstallVariant;
 }
 
 /**
  * Общая кнопка установки PWA или открытия инструкции.
  */
-export const InstallToggle: FC<InstallToggleProps> = ({ variant = PWA_INSTALL_VARIANTS.MENU }) => {
+export const InstallToggle: FC<InstallToggleProps> = ({ className = '', variant = PWA_INSTALL_VARIANTS.MENU }) => {
   const {
     canInstall,
     isInstructionsOpen,
@@ -44,7 +45,7 @@ export const InstallToggle: FC<InstallToggleProps> = ({ variant = PWA_INSTALL_VA
     return (
       <button
         aria-label={ariaLabel}
-        className="btn btn-outline mt-2 flex items-center gap-2"
+        className={`btn btn-outline btn-sm rounded-xl flex items-center gap-2 ${className}`}
         onClick={handleClick}
         type="button"
       >

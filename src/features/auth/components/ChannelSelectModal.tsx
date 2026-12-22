@@ -9,7 +9,7 @@ import {
   type TwitchChannelProfileFailure,
 } from '../utils/getTwitchChannelProfile.ts'
 import { isChannelConnectRequired } from '../utils/isChannelConnectRequired.ts'
-import { TWITCH_CHANNEL_PROFILE_STATUSES } from '../../../constants/auth.constants.ts'
+import { TWITCH_CHANNEL_PROFILE_STATUSES, TWITCH_MANUAL_MODE_UI_MESSAGES } from '../../../constants/auth.constants.ts'
 import { ChannelInfoCard } from '../../channel-info/components/ChannelInfoCard.tsx'
 import { useEscapeKey } from '../../../hooks/useEscapeKey.ts'
 
@@ -20,7 +20,6 @@ export const ChannelSelectModal: FC = () => {
   const {
     session,
     isAuthenticated,
-    hasSelectedChannel,
     isChannelModalOpen,
     closeChannelModal,
     channelError,
@@ -37,7 +36,16 @@ export const ChannelSelectModal: FC = () => {
   const [profileFailure, setProfileFailure] = useState<TwitchChannelProfileFailure | null>(null)
   const [isValidationTriggered, setIsValidationTriggered] = useState(false)
 
-  useEscapeKey(closeChannelModal, isChannelModalOpen && hasSelectedChannel)
+  const handleClose = (): void => {
+    if (isChecking) return
+
+    closeChannelModal()
+    setInputValue('')
+    setProfileFailure(null)
+    setIsValidationTriggered(false)
+  }
+
+  useEscapeKey(handleClose, isChannelModalOpen && !isChecking)
 
   const currentError = getChannelSelectCurrentError({
     channelError,
@@ -146,11 +154,11 @@ export const ChannelSelectModal: FC = () => {
     <div className="modal modal-open z-100">
       <div className="modal-box max-w-sm flex flex-col p-6 gap-4 relative">
 
-        {hasSelectedChannel && !isChecking && (
+        {!isChecking && (
           <button
             aria-label="Закрыть модальное окно"
             className="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-base-content/70 hover:text-base-content"
-            onClick={closeChannelModal}
+            onClick={handleClose}
           >
             <LuX className="text-base" />
           </button>
@@ -160,6 +168,9 @@ export const ChannelSelectModal: FC = () => {
           <h3 className="font-bold text-xl text-base-content">Выбор канала</h3>
           <p className="text-sm text-base-content/60 mt-1">
             Укажите канал, сообщения которого бот должен начать отслеживать.
+          </p>
+          <p className="text-xs text-base-content/50 mt-1">
+            {TWITCH_MANUAL_MODE_UI_MESSAGES.CHANNEL_MODAL_HINT}
           </p>
         </div>
 
@@ -228,8 +239,8 @@ export const ChannelSelectModal: FC = () => {
       </div>
 
       <div
-        className={`modal-backdrop bg-black/40 backdrop-blur-xs ${hasSelectedChannel && !isChecking ? 'cursor-pointer' : ''}`}
-        onClick={hasSelectedChannel && !isChecking ? closeChannelModal : undefined}
+        className={`modal-backdrop bg-black/40 backdrop-blur-xs ${!isChecking ? 'cursor-pointer' : ''}`}
+        onClick={!isChecking ? handleClose : undefined}
       />
     </div>
   )

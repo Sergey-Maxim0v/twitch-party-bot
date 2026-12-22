@@ -8,6 +8,7 @@ import { useAuth } from './useAuth.ts'
  */
 export const useActorUsername = (fallback: string = APP_LOG_FALLBACK_ACTOR): string => {
   const { userDisplayName, session } = useAuth()
+  const resolvedFallback = fallback.trim() || APP_LOG_FALLBACK_ACTOR
 
-  return userDisplayName ?? session?.login ?? fallback
+  return userDisplayName ?? session?.login ?? resolvedFallback
 }

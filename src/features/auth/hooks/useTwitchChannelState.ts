@@ -7,7 +7,8 @@ import { useLocalStorage } from '../../../hooks/useLocalStorage.ts'
 
 /**
  * Управляет выбранным каналом чата и состоянием модального окна его выбора.
- * Некорректное значение из хранилища сбрасывается и требует повторного выбора.
+ * Окно открывается только по действию пользователя; некорректное значение
+ * из хранилища сбрасывается и показывает предупреждение при открытии окна.
  *
  * @param sessionLogin - Логин авторизованного пользователя.
  * @returns Выбранный канал, состояние модального окна и обработчики выбора.
@@ -19,10 +20,9 @@ export const useTwitchChannelState = (sessionLogin: string | undefined) => {
     { sanitize: parseActiveChannel },
   )
 
-  const [isChannelModalOpen, setIsChannelModalOpen] = useState<boolean>(() => !activeChannel)
+  const [isChannelModalOpen, setIsChannelModalOpen] = useState<boolean>(false)
   const [channelError, setChannelError] = useState<string | null>(null)
   const visibleChannelError = channelError ?? (hasInvalidStoredChannel ? TWITCH_CHANNEL_ERRORS.STORED_INVALID : null)
-  const isChannelModalVisible = isChannelModalOpen || hasInvalidStoredChannel
 
   const openChannelModal = useCallback(() => {
     setChannelError(null)
@@ -31,8 +31,12 @@ export const useTwitchChannelState = (sessionLogin: string | undefined) => {
 
   const closeChannelModal = useCallback(() => {
     setChannelError(null)
+    // Сброс некорректного значения из хранилища не даёт окну открыться повторно.
+    if (hasInvalidStoredChannel) {
+      setActiveChannel(null)
+    }
     setIsChannelModalOpen(false)
-  }, [])
+  }, [hasInvalidStoredChannel, setActiveChannel])
 
   const applyChannel = useCallback((channel: string | null) => {
     setChannelError(null)
@@ -73,7 +77,7 @@ export const useTwitchChannelState = (sessionLogin: string | undefined) => {
     activeChannel,
     setActiveChannel,
     hasSelectedChannel: !!activeChannel,
-    isChannelModalOpen: isChannelModalVisible,
+    isChannelModalOpen,
     openChannelModal,
     closeChannelModal,
     selectOwnChannel,
