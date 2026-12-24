@@ -118,6 +118,13 @@ export const useTwitchAuth = (): TwitchAuthHookResult => {
     clearSession()
   }, [clearSession])
 
+  /**
+   * Закрывает уведомление об истечении сессии без повторного входа.
+   */
+  const dismissSessionExpired = useCallback((): void => {
+    setIsSessionExpired(false)
+  }, [])
+
   const { displayName: activeChannelDisplayName, avatarUrl: activeChannelAvatar } = useChannelProfile({
     channel: channelManager.activeChannel,
     accessToken: session?.accessToken,
@@ -255,6 +262,7 @@ export const useTwitchAuth = (): TwitchAuthHookResult => {
     channelError: channelManager.channelError,
     logout,
     expireSession,
+    dismissSessionExpired,
     login,
     isStoragePersistent,
     isModalOpen,

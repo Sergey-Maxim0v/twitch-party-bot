@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from 'react'
 import { LuChevronDown } from 'react-icons/lu'
+import { PANEL_CARD_SURFACE_CLASS } from '../constants/ui.constants.ts'
 
 export interface QueueCollapseProps {
   /** Дополнительные CSS-классы контейнера. */
@@ -52,8 +53,8 @@ export const QueueCollapse: FC<QueueCollapseProps> = ({
 
   return (
     <div
-      className={`collapse border border-base-300 bg-base-200 rounded-lg transition-all
-      ${disabled ? 'opacity-70 bg-base-300/30' : ''}
+      className={`collapse border border-base-300/60 transition-all
+      ${disabled ? 'opacity-70 bg-base-300/30 rounded-lg' : PANEL_CARD_SURFACE_CLASS}
       ${collapseStatusClass} ${tooltipClasses} ${className}`}
       data-tip={tooltipText}
     >

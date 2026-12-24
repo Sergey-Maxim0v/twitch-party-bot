@@ -1,5 +1,6 @@
 import { type FC, type ReactNode, type TransitionEvent, useState } from 'react'
 import { PanelToggle } from './PanelToggle.tsx'
+import { useAnimatedBackground } from '../../../features/animated-background/hooks/useAnimatedBackground.ts'
 import { PANEL_DIRECTIONS, type PanelDirection } from './types'
 import { PANEL_TRANSITION_PROPERTIES } from '../../../constants/layout.constants.ts'
 
@@ -36,6 +37,7 @@ export const CollapsiblePanel: FC<CollapsiblePanelProps> = ({
   direction = PANEL_DIRECTIONS.HORIZONTAL,
 }) => {
   const [isAnimationDone, setIsAnimationDone] = useState<boolean>(isOpen)
+  const { isEnabled: isAnimatedBackgroundEnabled } = useAnimatedBackground()
   const isHorizontal = direction === PANEL_DIRECTIONS.HORIZONTAL
   const transitionProperty = isHorizontal
     ? PANEL_TRANSITION_PROPERTIES.HORIZONTAL
@@ -53,11 +55,14 @@ export const CollapsiblePanel: FC<CollapsiblePanelProps> = ({
     setIsAnimationDone(isOpen)
   }
 
+  const collapsedSurfaceClass = isAnimatedBackgroundEnabled ? 'bg-base-300/60' : 'bg-base-300'
+  const openSurfaceClass = isAnimatedBackgroundEnabled ? 'bg-base-200/60' : 'bg-base-200'
+
   let sizeClasses: string
   if (isOpen) {
     sizeClasses = `${isHorizontal ? 'w-80 h-full' : 'w-full h-80'} ${className}`
   } else {
-    sizeClasses = `${isHorizontal ? 'w-12 h-full bg-base-300' : 'w-full h-12 bg-base-300'} ${collapsedClassName}`
+    sizeClasses = `${isHorizontal ? 'w-12 h-full' : 'w-full h-12'} ${collapsedSurfaceClass} ${collapsedClassName}`
   }
 
   let headerClasses: string
@@ -76,7 +81,7 @@ export const CollapsiblePanel: FC<CollapsiblePanelProps> = ({
   return (
     <section
       className={`
-        flex flex-col bg-base-200 relative border-r border-base-300
+        flex flex-col ${openSurfaceClass} relative border-r border-base-300
         transition-all duration-300 ease-in-out
         after:pointer-events-none after:absolute after:inset-0 after:z-20
         after:shadow-[inset_-6px_0_12px_-6px_rgba(0,0,0,0.18),inset_0_6px_12px_-6px_rgba(0,0,0,0.18)]

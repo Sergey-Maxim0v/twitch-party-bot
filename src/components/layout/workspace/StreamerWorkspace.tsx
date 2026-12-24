@@ -2,6 +2,7 @@ import { type FC } from 'react'
 import { useLocalStorage } from '../../../hooks/useLocalStorage.ts'
 import { PANEL_STORAGE_KEYS } from '../../../constants/storage.constants.ts'
 import { useBreakpoint } from '../../../hooks/useBreakpoint.ts'
+import { useAnimatedBackground } from '../../../features/animated-background/hooks/useAnimatedBackground.ts'
 import { getPanelDirections } from '../panel/utils/getPanelDirections.ts'
 import { BREAKPOINTS } from '../../../hooks/types/breakpoint.types.ts'
 import { useWorkspacePanels } from './hooks/useWorkspacePanels.ts'
@@ -17,6 +18,7 @@ export const StreamerWorkspace: FC = () => {
   const [isOpenChat, setIsOpenChat] = useLocalStorage<boolean>(PANEL_STORAGE_KEYS.CHAT_OPEN, true)
 
   const currentBreakpoint = useBreakpoint()
+  const { isEnabled: isAnimatedBackgroundEnabled } = useAnimatedBackground()
   const directions = getPanelDirections(currentBreakpoint)
 
   useWorkspacePanels({
@@ -47,9 +49,16 @@ export const StreamerWorkspace: FC = () => {
     setIsOpenChat,
   })
 
+  const containerClass = isAnimatedBackgroundEnabled
+    ? 'w-screen h-full flex justify-center overflow-hidden'
+    : 'w-screen h-full flex justify-center bg-base-300 overflow-hidden'
+  const contentClass = isAnimatedBackgroundEnabled
+    ? 'w-full h-full flex overflow-hidden flex-col md:flex-row'
+    : 'w-full h-full flex bg-base-100 overflow-hidden flex-col md:flex-row'
+
   return (
-    <div className="w-screen h-full flex justify-center bg-base-300 overflow-hidden">
-      <div className="w-full h-full flex bg-base-100 overflow-hidden flex-col md:flex-row">
+    <div className={containerClass}>
+      <div className={contentClass}>
         {/* Мобильная раскладка: все панели в один столбец */}
         {currentBreakpoint === BREAKPOINTS.SM && (
           <>

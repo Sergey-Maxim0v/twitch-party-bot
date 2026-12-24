@@ -32,7 +32,7 @@ export const ChatSettings: FC<ChatSettingsProps> = ({
   <div className="dropdown dropdown-top group">
     <button
       aria-label="Настройки чата"
-      className="btn btn-ghost btn-sm btn-square"
+      className="btn btn-ghost btn-sm btn-square rounded-xl border border-base-300/70 bg-base-100/40 text-base-content/70"
       tabIndex={0}
     >
       <LuSettings className="w-5 h-5 text-base-content/70" />

@@ -3,13 +3,17 @@ import { normalizeMark } from '../utils/normalizeMark.ts'
 import { useSyncedInput } from '../../../hooks/useSyncedInput.ts'
 import {
   INPUT_KEYS,
+  PANEL_TEXT_INPUT_FOCUS_CLASS,
+  PANEL_TEXT_INPUT_PLACEHOLDER_CLASS,
+  PANEL_TEXT_INPUT_SURFACE_CLASS,
   SETTINGS_INPUT_ERROR_CLASS,
   SETTINGS_VALIDATION_ERROR_CLASS,
 } from '../../../constants/ui.constants.ts'
 import { QUEUE_MARK_MAX_LENGTH, QUEUE_MARK_VALIDATION_MESSAGES } from '../../../constants/queue.constants.ts'
 import type { QueueMarkKey } from '../types.ts'
 
-const INPUT_CLASS = 'input input-bordered w-full input-sm focus:input-primary focus:outline-none text-sm min-w-0'
+const INPUT_CLASS = `input input-bordered input-sm h-9 w-full min-w-0
+  ${PANEL_TEXT_INPUT_SURFACE_CLASS} ${PANEL_TEXT_INPUT_PLACEHOLDER_CLASS} ${PANEL_TEXT_INPUT_FOCUS_CLASS}`
 
 interface MarkInputProps {
   label: string;

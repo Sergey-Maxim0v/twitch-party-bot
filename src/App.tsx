@@ -1,4 +1,5 @@
 import { PageLayout } from './components/layout/PageLayout.tsx'
+import { AnimatedBackgroundProvider } from './features/animated-background/context/AnimatedBackgroundProvider.tsx'
 import { SocketProvider } from './services/socket/context/SocketProvider.tsx'
 import { SocketInitializer } from './services/socket/components/SocketInitializer.tsx'
 import { StreamerWorkspace } from './components/layout/workspace/StreamerWorkspace.tsx'
@@ -18,19 +19,21 @@ export const App = () => (
         <SocketInitializer />
 
         <ChannelInfoProvider>
-          <PageLayout>
-            <AppLogsProvider>
-              <QueueSettingsProvider>
-                <TwitchChatProvider>
-                  <QueueNotificationProvider>
-                    <QueueProvider>
-                      <StreamerWorkspace />
-                    </QueueProvider>
-                  </QueueNotificationProvider>
-                </TwitchChatProvider>
-              </QueueSettingsProvider>
-            </AppLogsProvider>
-          </PageLayout>
+          <AnimatedBackgroundProvider>
+            <PageLayout>
+              <AppLogsProvider>
+                <QueueSettingsProvider>
+                  <TwitchChatProvider>
+                    <QueueNotificationProvider>
+                      <QueueProvider>
+                        <StreamerWorkspace />
+                      </QueueProvider>
+                    </QueueNotificationProvider>
+                  </TwitchChatProvider>
+                </QueueSettingsProvider>
+              </AppLogsProvider>
+            </PageLayout>
+          </AnimatedBackgroundProvider>
         </ChannelInfoProvider>
       </AuthProvider>
     </PwaInstallProvider>

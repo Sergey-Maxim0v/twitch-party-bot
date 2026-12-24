@@ -29,6 +29,7 @@ export {
 export interface SocketStorage {
   connect: (channel: string, token: string, userLogin: string) => void;
   disconnect: () => void;
+  resetConnectionStatus: () => void;
   subscribe: (callback: MessageCallback) => (() => void);
   sendMessage: (text: string) => boolean;
   getClient: () => TwitchIrcClient;

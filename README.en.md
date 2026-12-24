@@ -38,8 +38,9 @@
 
 ## Features
 
-* **Manual mode without sign-in:** queue, settings, and logs are available without Twitch authorization; reading and sending chat requires signing in and selecting a channel.
+* **Manual mode without sign-in:** queue, settings, and logs are available without Twitch authorization; reading and sending chat requires signing in and selecting a channel. If the session expires, you can sign in again or dismiss the modal and continue in manual mode.
 * **Built-in Twitch chat:** message history, role highlighting, colored nicknames, Twitch emotes, system notifications, and deleted-message display.
+* **Optional animated background:** toggle it from the profile menu; the preference is saved and adapts to the selected theme.
 * **Logs panel:** network events, app state, queue changes, and chat command attempts (including refusals).
 * **Queue management:** active roster, waiting list, history, and drag-and-drop player reordering.
 * **Three UI themes:** Nord, Dim, and System.
@@ -70,7 +71,7 @@ You can install the app from a supported browser and launch it in a separate win
 
 Available actions depend on the browser and platform. In browsers where the app cannot provide a native install prompt or a matching guide, install controls are hidden. This only limits PWA installation: the web app itself can still work in a modern browser with WebSocket and Web Worker support. Use the published HTTPS version to install the app; local development does not exercise the production service worker.
 
-PWA **offline use is not supported and is not a project goal**. The service worker caches some static app files, but this does not provide a reliable offline launch or allow the bot to work without a network connection. Signing in, retrieving the Twitch profile, and communicating with Twitch require internet access.
+When a new PWA version is detected, the app shows a notice; the update is applied after the next restart. PWA **offline use is not supported and is not a project goal**. The service worker caches some static app files, but this does not provide a reliable offline launch or allow the bot to work without a network connection. Signing in, retrieving the Twitch profile, and communicating with Twitch require internet access.
 
 ---
 

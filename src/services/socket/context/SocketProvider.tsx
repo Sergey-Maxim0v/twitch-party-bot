@@ -74,6 +74,10 @@ export const SocketProvider: FC<ChildrenProps> = ({ children }) => {
     client.disconnect()
   }, [client])
 
+  const resetConnectionStatus = useCallback(() => {
+    client.resetConnectionStatus()
+  }, [client])
+
   const subscribe = useCallback((callback: MessageCallback): (() => void) => client.subscribe(callback), [client])
 
   const sendMessage = useCallback((text: string): boolean => client.sendMessage(text), [client])
@@ -93,6 +97,7 @@ export const SocketProvider: FC<ChildrenProps> = ({ children }) => {
   const value: SocketStorage = useMemo(() => ({
     connect,
     disconnect,
+    resetConnectionStatus,
     subscribe,
     sendMessage,
     getClient,
@@ -101,7 +106,7 @@ export const SocketProvider: FC<ChildrenProps> = ({ children }) => {
     updateChatAccessStatus,
     onAuthFailure,
     reconnect,
-  }), [connect, disconnect, subscribe, sendMessage, getClient, connectionStatus, chatAccessStatus, updateChatAccessStatus, onAuthFailure, reconnect])
+  }), [connect, disconnect, resetConnectionStatus, subscribe, sendMessage, getClient, connectionStatus, chatAccessStatus, updateChatAccessStatus, onAuthFailure, reconnect])
 
   return (
     <SocketInstance.Provider value={value}>

@@ -3,7 +3,12 @@ import { LuSend } from 'react-icons/lu'
 import { useSocketContext } from '../../socket/hooks/useSocketContext.ts'
 import { TWITCH_CHAT_MESSAGE_MAX_LENGTH, TWITCH_CHAT_MESSAGE_MIN_LENGTH } from '../../../constants/twitch.constants.ts'
 import { TWITCH_CHAT_ACCESS_STATUSES } from '../../socket/types.ts'
-import { CHAT_INPUT_STYLES, TWITCH_CHAT_STATUS_BUTTON_CLASSES } from '../../../constants/ui.constants.ts'
+import {
+  CHAT_INPUT_STYLES,
+  PANEL_TEXT_INPUT_PLACEHOLDER_CLASS,
+  PANEL_TEXT_INPUT_SURFACE_CLASS,
+  TWITCH_CHAT_STATUS_BUTTON_CLASSES,
+} from '../../../constants/ui.constants.ts'
 
 interface ChatInputProps {
   actions?: ReactNode;
@@ -78,12 +83,13 @@ export const ChatInput = ({ actions, disabled = false, onSendMessage }: ChatInpu
   const buttonStatusClass = TWITCH_CHAT_STATUS_BUTTON_CLASSES[currentStatus] || 'btn-primary'
 
   return (
-    <div className="p-3 shrink-0">
+    <div className="relative z-10 shrink-0 border-t border-base-300/70 px-3 py-3">
       <form className="flex flex-col gap-2 w-full" onSubmit={handleSubmit}>
         <textarea
-          className={`textarea textarea-bordered textarea-sm w-full bg-base-100 text-sm
-                    focus:outline-none placeholder-base-content/40 resize-none
-                    min-h-8 max-h-32 py-1.5 leading-relaxed scrollbar-thin
+          className={`textarea textarea-bordered textarea-sm w-full px-3 py-1.5 leading-relaxed
+                    focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15
+                    resize-none min-h-9 max-h-32 scrollbar-thin
+                    ${PANEL_TEXT_INPUT_SURFACE_CLASS} ${PANEL_TEXT_INPUT_PLACEHOLDER_CLASS}
                     ${isOverflowed ? 'overflow-y-auto' : 'overflow-hidden'}`}
           disabled={disabled}
           maxLength={TWITCH_CHAT_MESSAGE_MAX_LENGTH}

@@ -1,5 +1,10 @@
 import { type ChangeEvent, type FC, type KeyboardEvent } from 'react'
 import { useSyncedInput } from '../../../hooks/useSyncedInput.ts'
+import {
+  PANEL_TEXT_INPUT_FOCUS_CLASS,
+  PANEL_TEXT_INPUT_PLACEHOLDER_CLASS,
+  PANEL_TEXT_INPUT_SURFACE_CLASS,
+} from '../../../constants/ui.constants.ts'
 
 interface SettingsNumberInputProps {
   label: string;
@@ -73,7 +78,8 @@ export const SettingsNumberInput: FC<SettingsNumberInputProps> = ({
         </span>
 
         <input
-          className="input input-bordered w-16 input-sm text-center focus:input-primary focus:outline-none text-sm shrink-0"
+          className={`input input-bordered input-sm h-9 w-16 text-center shrink-0
+            ${PANEL_TEXT_INPUT_SURFACE_CLASS} ${PANEL_TEXT_INPUT_PLACEHOLDER_CLASS} ${PANEL_TEXT_INPUT_FOCUS_CLASS}`}
           disabled={disabled}
           max={max}
           min={min}

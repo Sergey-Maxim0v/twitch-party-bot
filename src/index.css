@@ -3,3 +3,8 @@
 @plugin "daisyui" {
     themes: nord --default, dim;
 }
+
+/* Выпадающий список выбора игры непрозрачный, даже если само поле полупрозрачное. */
+.select.game-validation-select::picker(select) {
+    background-color: var(--color-base-100);
+}

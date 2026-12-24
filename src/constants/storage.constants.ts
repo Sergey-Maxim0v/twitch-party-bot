@@ -26,6 +26,11 @@ export const TWITCH_CHAT_STORAGE_KEYS = {
 export const THEME_STORAGE_KEY = 'twitch_party_theme'
 
 /**
+ * Ключ localStorage для включения анимированного фона.
+ */
+export const ANIMATED_BACKGROUND_STORAGE_KEY = 'twitch_party_animated_background'
+
+/**
  * Ключи localStorage для состояния очереди и её настроек.
  */
 export const QUEUE_STORAGE_KEYS = {

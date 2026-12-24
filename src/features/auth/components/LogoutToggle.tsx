@@ -35,7 +35,7 @@ export const LogoutToggle: FC = () => {
         role="button"
       >
         <div className="flex items-center gap-2 text-sm min-w-0 flex-1 w-0">
-          <LuUser className="text-base text-base-content/60 shrink-0" />
+          <LuUser className="text-base text-primary shrink-0" />
 
           <span className="opacity-60 font-medium shrink-0">аккаунт:</span>
 

@@ -1,6 +1,7 @@
 import type { ChangeEvent, FC } from 'react'
 import { useQueueSettings } from '../hooks/useQueueSettings.ts'
 import { QUEUE_GAME_DISPLAY_NAMES, QUEUE_GAME_NICKNAME_PATTERNS } from '../../../constants/queue.constants.ts'
+import { PANEL_TEXT_INPUT_FOCUS_CLASS, PANEL_TEXT_INPUT_SURFACE_CLASS } from '../../../constants/ui.constants.ts'
 import type { QueueGameKey, SettingsSectionProps } from '../types.ts'
 import { SettingsSection } from './SettingsSection.tsx'
 
@@ -37,9 +38,8 @@ export const QueueGameSection: FC<SettingsSectionProps> = ({
     >
       <div className="flex flex-col gap-1 w-full min-w-0">
         <select
-          className="select select-bordered select-sm w-full
-                    focus:select-primary focus:outline-none focus:ring-0 focus:ring-offset-0 outline-none
-                    text-sm mt-1"
+          className={`select select-bordered select-sm game-validation-select h-9 w-full mt-1
+            ${PANEL_TEXT_INPUT_SURFACE_CLASS} ${PANEL_TEXT_INPUT_FOCUS_CLASS}`}
           onChange={handleGameChange}
           value={settings.currentGame?.key || ''}
         >

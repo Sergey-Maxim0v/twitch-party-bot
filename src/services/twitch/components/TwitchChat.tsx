@@ -6,7 +6,9 @@ import { ChatSettings } from './ChatSettings.tsx'
 import { useLocalStorage } from '../../../hooks/useLocalStorage.ts'
 import { TWITCH_CHAT_STORAGE_KEYS } from '../../../constants/storage.constants.ts'
 import { useAuth } from '../../../features/auth/hooks/useAuth.ts'
+import { APP_LOG_STARTUP_MESSAGES } from '../../../constants/app-logs.constants.ts'
 import { TWITCH_MANUAL_MODE_UI_MESSAGES } from '../../../constants/auth.constants.ts'
+import { MANUAL_MODE_CARD_CLASS } from '../../../constants/ui.constants.ts'
 import { useTwitchChat } from '../hooks/useTwitchChat.ts'
 import { useTwitchEmoteDictionary } from '../hooks/useTwitchEmoteDictionary.ts'
 
@@ -42,12 +44,10 @@ export const TwitchChat: FC = () => {
         />
       ) : (
         <div className="flex-1 flex items-center justify-center p-4">
-          <div className="alert alert-info max-w-xs flex flex-col items-center text-center gap-2" role="status">
-            <LuTwitch className="text-2xl shrink-0" />
+          <div className={MANUAL_MODE_CARD_CLASS} role="status">
+            <LuTwitch className="text-2xl text-primary shrink-0" />
             <span className="text-sm">
-              {isAuthenticated
-                ? TWITCH_MANUAL_MODE_UI_MESSAGES.NO_CHANNEL
-                : TWITCH_MANUAL_MODE_UI_MESSAGES.UNAUTHENTICATED}
+              {APP_LOG_STARTUP_MESSAGES.WELCOME}
             </span>
             <button
               className="btn btn-primary btn-sm flex items-center gap-2"

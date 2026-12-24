@@ -5,6 +5,7 @@ import { useActorUsername } from '../../auth/hooks/useActorUsername.ts'
 import { APP_LOG_SOURCES } from '../../app-logs/types.ts'
 import { QUEUE_PLAYER_SOURCE, type QueuePlayerFormData } from '../types.ts'
 import { QueueRoleToggle } from './QueueRoleToggle.tsx'
+import { PANEL_TEXT_INPUT_PLACEHOLDER_CLASS, PANEL_TEXT_INPUT_SURFACE_CLASS } from '../../../constants/ui.constants.ts'
 import type { ClassNameProps } from '../../../types/common.types.ts'
 
 /**
@@ -59,16 +60,16 @@ export const QueueForm: FC<ClassNameProps> = ({ className = '' }) => {
     <form className={`flex flex-col gap-2.5 ${className}`}>
       <div className="flex w-full flex-col gap-2">
         <label
-          className="input input-sm h-9 w-full gap-2 rounded-xl border-base-300/70 bg-base-100/60 px-3
-            text-sm transition-all focus-within:border-primary/50 focus-within:ring-2
-            focus-within:ring-primary/15 focus-within:outline-none"
+          className={`input input-sm h-9 w-full gap-2 px-3 transition-all
+            focus-within:border-primary/50 focus-within:ring-2
+            focus-within:ring-primary/15 focus-within:outline-none ${PANEL_TEXT_INPUT_SURFACE_CLASS}`}
         >
-          <LuUserRound className="h-3.5 w-3.5 shrink-0 text-base-content/35" />
+          <LuUserRound className="h-3.5 w-3.5 shrink-0 text-base-content/50" />
           <input
             aria-label="Никнейм Twitch"
             autoComplete="off"
-            className="grow border-0 bg-transparent p-0 text-sm font-medium outline-none
-              placeholder:text-base-content/30 focus:outline-none"
+            className={`grow border-0 bg-transparent p-0 outline-none
+              focus:outline-none ${PANEL_TEXT_INPUT_PLACEHOLDER_CLASS}`}
             onChange={e => setUsername(e.target.value)}
             placeholder="Никнейм Twitch..."
             required
@@ -78,16 +79,16 @@ export const QueueForm: FC<ClassNameProps> = ({ className = '' }) => {
         </label>
 
         <label
-          className="input input-sm h-9 w-full gap-2 rounded-xl border-base-300/70 bg-base-100/60 px-3
-            text-sm transition-all focus-within:border-primary/50 focus-within:ring-2
-            focus-within:ring-primary/15 focus-within:outline-none"
+          className={`input input-sm h-9 w-full gap-2 px-3 transition-all
+            focus-within:border-primary/50 focus-within:ring-2
+            focus-within:ring-primary/15 focus-within:outline-none ${PANEL_TEXT_INPUT_SURFACE_CLASS}`}
         >
-          <LuMessageSquare className="h-3.5 w-3.5 shrink-0 text-base-content/35" />
+          <LuMessageSquare className="h-3.5 w-3.5 shrink-0 text-base-content/50" />
           <input
             aria-label="Сообщение или игровой ник"
             autoComplete="off"
-            className="grow border-0 bg-transparent p-0 text-sm outline-none
-              placeholder:text-base-content/30 focus:outline-none"
+            className={`grow border-0 bg-transparent p-0 outline-none
+              focus:outline-none ${PANEL_TEXT_INPUT_PLACEHOLDER_CLASS}`}
             onChange={e => setMessageText(e.target.value)}
             placeholder="Сообщение или игровой ник..."
             type="text"
@@ -103,9 +104,10 @@ export const QueueForm: FC<ClassNameProps> = ({ className = '' }) => {
       </div>
 
       <button
-        className="btn btn-primary btn-sm h-9 min-h-9 w-full gap-2 rounded-xl border-0 font-semibold
+        className="btn btn-primary btn-sm h-9 min-h-9 w-full gap-2 rounded-xl border border-transparent font-semibold
           shadow-sm shadow-primary/20 transition-all duration-200 hover:shadow-md hover:brightness-105
-          active:scale-[0.99] disabled:bg-base-300 disabled:text-base-content/35 disabled:shadow-none"
+          active:scale-[0.99] disabled:border-base-300/70 disabled:bg-base-100/40
+          disabled:text-base-content/50 disabled:shadow-none"
         disabled={!username.trim()}
         onClick={handleAddPlayer}
         type="submit"

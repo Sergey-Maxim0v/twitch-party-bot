@@ -57,7 +57,7 @@ export const QueuePanel: FC = () => {
 
   return (
     <div className="flex h-full flex-col overflow-hidden text-sm text-base-content/80">
-      <QueueControls className="relative z-10 shrink-0 border-b border-base-300/70 bg-base-100/40 px-3 py-3 backdrop-blur-md" />
+      <QueueControls className="relative z-10 shrink-0 border-b border-base-300/70 px-3 py-3" />
 
       <DndContext onDragEnd={onDragEnd} onDragStart={handleDragStart} sensors={sensors}>
         <div
@@ -85,7 +85,7 @@ export const QueuePanel: FC = () => {
         </DragOverlay>
       </DndContext>
 
-      <QueueForm className="relative z-10 shrink-0 border-t border-base-300/70 bg-base-100/40 px-3 py-3 backdrop-blur-md" />
+      <QueueForm className="relative z-10 shrink-0 border-t border-base-300/70 px-3 py-3" />
     </div>
   )
 }

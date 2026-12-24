@@ -66,6 +66,7 @@ export interface TwitchAuthHookResult {
   isStoragePersistent: boolean;
   logout: () => void;
   expireSession: () => void;
+  dismissSessionExpired: () => void;
   isModalOpen: boolean;
   authStage: AuthStage;
   closeModal: () => void;

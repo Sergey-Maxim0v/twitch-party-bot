@@ -4,7 +4,7 @@ import { APP_LOG_SOURCES } from '../../app-logs/types.ts'
 import { LuPlus, LuTrash2 } from 'react-icons/lu'
 import { useQueueSettings } from '../hooks/useQueueSettings.ts'
 import { useQueue } from '../../queue/hooks/useQueue.ts'
-import { SETTINGS_INPUT_CLASS } from '../../../constants/ui.constants.ts'
+import { PANEL_TEXT_INPUT_SURFACE_CLASS, SETTINGS_INPUT_CLASS } from '../../../constants/ui.constants.ts'
 import { SettingsSection } from './SettingsSection.tsx'
 import type { SettingsSectionProps } from '../types.ts'
 
@@ -59,14 +59,15 @@ export const QueueBanListSection: FC<SettingsSectionProps> = ({
       title="Банлист очереди"
       titleClassName={titleClassName}
     >
-      <div className="p-3 rounded-xl bg-base-200/40 border border-base-300 space-y-2 w-full min-w-0">
+      <div className="p-3 rounded-xl bg-base-100/40 border border-base-300 space-y-2 w-full min-w-0">
 
         {banList.length > 0 && (
           <div className="space-y-2 mb-2">
             {banList.map((username, index) => (
               <div className="flex items-center gap-2 w-full min-w-0" key={index}>
                 <input
-                  className="input input-bordered input-sm flex-1 min-w-0 text-sm bg-base-300/30 border-base-300 text-base-content/70"
+                  className={`input input-bordered input-sm h-9 flex-1 min-w-0 text-base-content/70
+                    ${PANEL_TEXT_INPUT_SURFACE_CLASS}`}
                   disabled
                   type="text"
                   value={username}

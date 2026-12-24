@@ -1,6 +1,7 @@
 import { type FC } from 'react'
 import { LuTwitch } from 'react-icons/lu'
 import { ThemeToggle } from './ThemeToggle.tsx'
+import { AnimatedBackgroundToggle } from '../../../features/animated-background/components/AnimatedBackgroundToggle.tsx'
 import { ActiveProfileInfo } from './ActiveProfileInfo.tsx'
 import { ConnectionStatusPanel } from './ConnectionStatusPanel.tsx'
 import { useAuth } from '../../../features/auth/hooks/useAuth.ts'
@@ -64,6 +65,10 @@ export const Header: FC = () => {
 
                 <li className="p-0">
                   <ThemeToggle />
+                </li>
+
+                <li className="p-0">
+                  <AnimatedBackgroundToggle />
                 </li>
 
                 <li className="p-0">

@@ -1,6 +1,9 @@
 import { type ChangeEvent, type FC, type KeyboardEvent } from 'react'
 import {
   INPUT_KEYS,
+  PANEL_TEXT_INPUT_FOCUS_CLASS,
+  PANEL_TEXT_INPUT_PLACEHOLDER_CLASS,
+  PANEL_TEXT_INPUT_SURFACE_CLASS,
   SETTINGS_INPUT_ERROR_CLASS,
   SETTINGS_VALIDATION_ERROR_CLASS,
 } from '../../../constants/ui.constants.ts'
@@ -18,7 +21,8 @@ interface SettingsTextInputProps {
   validate?: (value: string) => string | null;
 }
 
-const INPUT_CLASS = 'input input-bordered w-full input-sm focus:input-primary focus:outline-none text-sm min-w-0'
+const INPUT_CLASS = `input input-bordered input-sm h-9 w-full min-w-0
+  ${PANEL_TEXT_INPUT_SURFACE_CLASS} ${PANEL_TEXT_INPUT_PLACEHOLDER_CLASS} ${PANEL_TEXT_INPUT_FOCUS_CLASS}`
 
 /**
  * Текстовое поле настройки.

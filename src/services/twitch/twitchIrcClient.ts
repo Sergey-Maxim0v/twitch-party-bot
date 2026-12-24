@@ -193,6 +193,14 @@ export class TwitchIrcClient {
   }
 
   /**
+   * Сбрасывает статус соединения в «Отключен» после отказа в авторизации,
+   * когда пользователь выбрал ручной режим без повторного входа.
+   */
+  public resetConnectionStatus(): void {
+    this.stateManager.emit(SOCKET_CONNECTION_STATUSES.DISCONNECTED)
+  }
+
+  /**
    * Намеренно закрывает соединение, останавливает переподключения
    * и сбрасывает параметры сессии.
    */

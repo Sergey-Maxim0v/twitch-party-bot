@@ -11,7 +11,7 @@ export const QueueLogsPanel: FC = () => {
   return (
     <div
       className="mb-10 flex h-0 flex-1 flex-col-reverse justify-start gap-1 overflow-x-hidden overflow-y-auto
-                overscroll-contain rounded-2xl bg-base-300/30 p-2 font-mono text-xs
+                overscroll-contain rounded-2xl p-2 font-mono text-xs
                 [scrollbar-gutter:stable] scrollbar-thin"
     >
       {logs.map(log => (

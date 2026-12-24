@@ -32,7 +32,7 @@ export const ThemeToggle: FC = () => {
       role="button"
     >
       <div className="flex items-center gap-2 text-sm">
-        <LuPalette className="text-base-content/60 text-base shrink-0" />
+        <LuPalette className="text-primary text-base shrink-0" />
         <span className="opacity-60 font-medium">тема оформления:</span>
       </div>
 

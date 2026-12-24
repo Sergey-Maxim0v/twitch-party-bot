@@ -49,7 +49,7 @@ export const QueueControls: FC<ClassNameProps> = ({ className = '' }) => {
       </button>
 
       <button
-        className="btn btn-block btn-sm h-10 min-h-10 justify-center gap-2 rounded-xl border border-base-300/70 bg-base-100/50 px-3 font-semibold text-base-content/70 shadow-none transition-all duration-200 hover:border-primary/30 hover:bg-primary/10 hover:text-primary active:scale-[0.99]"
+        className="btn btn-block btn-sm h-10 min-h-10 justify-center gap-2 rounded-xl border border-base-300/70 bg-base-100/40 px-3 font-semibold text-base-content/70 shadow-none transition-all duration-200 hover:border-primary/30 hover:bg-primary/10 hover:text-primary active:scale-[0.99]"
         onClick={handleFinishActiveQueue}
         type="button"
       >
