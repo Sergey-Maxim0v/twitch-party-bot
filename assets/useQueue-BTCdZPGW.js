@@ -1,0 +1,1 @@
+import{dt as e,lt as t}from"./jsx-runtime-PVaONa4v.js";import{c as n}from"./index-QYtR6bt4.js";var r=e(t(),1),i=()=>{let e=(0,r.useContext)(n);if(!e)throw Error(`useQueue must be used within a QueueProvider`);return e};export{i as t};
