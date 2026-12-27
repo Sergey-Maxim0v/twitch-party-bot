@@ -4,12 +4,18 @@ import { useTheme } from '../../../hooks/useTheme.ts'
 import type { ThemeMode } from '../../../hooks/types/theme.types.ts'
 import { THEME_OPTIONS } from '../../../constants/theme.constants.ts'
 import { THEME_MODE_ICONS } from '../../../constants/ui.constants.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
+import {
+  HEADER_MENU_ITEM_BADGE_CLASS,
+  HEADER_MENU_ITEM_NEUTRAL_CLASS,
+} from '../../../constants/header-menu.constants.ts'
 
 /**
  * Переключатель темы оформления, перебирающий доступные темы по кругу.
  */
 export const ThemeToggle: FC = () => {
   const { themeMode, setThemeMode } = useTheme()
+  const { messages } = useLocale()
 
   const toggleTheme = useCallback(() => {
     setThemeMode((prevTheme: ThemeMode) => {
@@ -26,20 +32,20 @@ export const ThemeToggle: FC = () => {
   const currentOption = THEME_OPTIONS.find(option => option.id === themeMode)
 
   return (
-    <div
-      className="flex items-center justify-between w-full h-full px-3 py-2.5 rounded-lg transition-colors select-none"
+    <button
+      className={HEADER_MENU_ITEM_NEUTRAL_CLASS}
       onClick={toggleTheme}
-      role="button"
+      type="button"
     >
       <div className="flex items-center gap-2 text-sm">
         <LuPalette className="text-primary text-base shrink-0" />
-        <span className="opacity-60 font-medium">тема оформления:</span>
+        <span className="opacity-60 font-medium">{messages.header.theme}</span>
       </div>
 
-      <span className="badge badge-sm font-medium opacity-70 flex items-center gap-1 text-xs">
+      <span className={HEADER_MENU_ITEM_BADGE_CLASS}>
         <Icon className="text-[10px]" />
-        <span>{currentOption?.description || 'Тема'}</span>
+        <span>{currentOption ? messages.theme[currentOption.id] : messages.header.themeFallback}</span>
       </span>
-    </div>
+    </button>
   )
 }

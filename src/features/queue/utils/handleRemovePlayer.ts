@@ -1,6 +1,6 @@
-import { QUEUE_TYPES, type QueueHandlerArgs, type RemoveQueuePlayerArgs } from '../types.ts'
+import { QUEUE_TYPES, type MutableQueueType, type QueueHandlerArgs, type RemoveQueuePlayerArgs } from '../types.ts'
 import { APP_LOG_SOURCES } from '../../app-logs/types.ts'
-import { QUEUE_REMOVE_LOG_MESSAGES, QUEUE_TYPE_LABELS_LOCATIVE } from '../../../constants/queue.constants.ts'
+import { QUEUE_REMOVE_LOG_MESSAGES } from '../../../constants/queue.constants.ts'
 import { isSameQueuePlayer } from './queuePlayers.utils.ts'
 import {
   resolvePlayerName,
@@ -9,7 +9,9 @@ import {
   type RemovePlayerResult,
 } from './removePlayerResult.ts'
 
-type HandleRemovePlayerArgs = RemoveQueuePlayerArgs & QueueHandlerArgs
+type HandleRemovePlayerArgs = RemoveQueuePlayerArgs & QueueHandlerArgs & {
+  queueTypeLabelsLocative: Record<MutableQueueType, string>;
+}
 
 const createHistoryErrorResult = (playerName: string): RemovePlayerResult =>
   toRemovePlayerResult({
@@ -30,6 +32,7 @@ export const handleRemovePlayer = ({
   getState,
   setState,
   pushLog,
+  queueTypeLabelsLocative,
 }: HandleRemovePlayerArgs): RemovePlayerResult => {
   if (targetQueueType === QUEUE_TYPES.HISTORY) {
     const playerName = resolvePlayerName({ displayedUsername, username, userId })
@@ -49,8 +52,8 @@ export const handleRemovePlayer = ({
   const isTargetActive = targetQueueType === QUEUE_TYPES.ACTIVE
   const queue = isTargetActive ? prev.activeQueue : prev.waitingQueue
   const queueLabel = isTargetActive
-    ? QUEUE_TYPE_LABELS_LOCATIVE.active
-    : QUEUE_TYPE_LABELS_LOCATIVE.waiting
+    ? queueTypeLabelsLocative.active
+    : queueTypeLabelsLocative.waiting
   const target = { userId, username }
   const index = queue.findIndex(player => isSameQueuePlayer(target, player))
 

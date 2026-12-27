@@ -5,12 +5,14 @@ import { QueueCollapse, type QueueListProps } from '../../../components/QueueCol
 import { QueueElement } from './QueueElement.tsx'
 import { QUEUE_TYPES } from '../types.ts'
 import { formatTime } from '../../../utils/dateTime.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * История завершённых игровых сессий.
  */
 export const QueueHistoryList: FC<QueueListProps> = ({ className = '', onOpenChange, open }) => {
   const { queueHistory } = useQueue()
+  const { messages } = useLocale()
 
   const queueLength = queueHistory?.length ?? 0
 
@@ -27,7 +29,7 @@ export const QueueHistoryList: FC<QueueListProps> = ({ className = '', onOpenCha
       className={`${className} rounded-xl! shadow-xs`}
       onOpenChange={onOpenChange}
       open={open}
-      title="История"
+      title={messages.queue.lists.history}
     >
       <div className="flex flex-col gap-2.5">
         {queueHistory.map(session => {
@@ -65,7 +67,7 @@ export const QueueHistoryList: FC<QueueListProps> = ({ className = '', onOpenCha
                   ))
                 ) : (
                   <p className="px-1 py-2 text-center text-[11px] italic text-base-content/35">
-                    Нет участников в составе
+                    {messages.queue.lists.emptyHistory}
                   </p>
                 )}
               </div>

@@ -1,4 +1,4 @@
-import { QUEUE_SESSION_ID_PREFIX, QUEUE_SESSION_NAME } from '../../../constants/queue.constants.ts'
+import { QUEUE_SESSION_ID_PREFIX } from '../../../constants/queue.constants.ts'
 import { createId } from '../../../utils/createId.ts'
 import { getOwnValue } from '../../../utils/objects.ts'
 import type {
@@ -14,6 +14,7 @@ import { limitPlayerHistory, limitQueueHistory } from './queueState.utils.ts'
 interface HandleFinishActiveQueueArgs {
   getState: () => QueueState;
   setState: QueueSetState;
+  sessionName: (sessionNumber: number) => string;
 }
 
 export interface FinishActiveQueueResult {
@@ -40,6 +41,7 @@ const createFinishedPlayerStats = (
 export const handleFinishActiveQueue = ({
   getState,
   setState,
+  sessionName,
 }: HandleFinishActiveQueueArgs): FinishActiveQueueResult => {
   const prev = getState()
 
@@ -73,7 +75,7 @@ export const handleFinishActiveQueue = ({
 
   const finishedSession: QueueSession = {
     id: createId(QUEUE_SESSION_ID_PREFIX),
-    name: QUEUE_SESSION_NAME(sessionNumber),
+    name: sessionName(sessionNumber),
     createdAt: playedPlayers[0]?.timestamp || playedAt,
     playedAt,
     players: playedPlayers,

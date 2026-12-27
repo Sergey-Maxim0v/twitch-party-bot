@@ -1,5 +1,5 @@
 import type { QueueSettings } from '../../queue-settings/types.ts'
-import { QUEUE_CHAT_NOTIFICATION_MESSAGES } from '../../../constants/queue.constants.ts'
+import type { Messages } from '../../locale/locales/index.ts'
 
 /**
  * Возвращает текст уведомления об очистке очередей с учётом разрешённых списков.
@@ -7,17 +7,18 @@ import { QUEUE_CHAT_NOTIFICATION_MESSAGES } from '../../../constants/queue.const
  */
 export const resolveClearNotificationMessage = (
   permissions: QueueSettings['chatNotificationPermissions'],
+  messages: Messages['queue']['chatMessages']['notifications'],
 ): string | null => {
   if (permissions.onClearActive && permissions.onClearWaiting) {
-    return QUEUE_CHAT_NOTIFICATION_MESSAGES.CLEARED_ALL
+    return messages.clearedAll
   }
 
   if (permissions.onClearActive) {
-    return QUEUE_CHAT_NOTIFICATION_MESSAGES.CLEARED_ACTIVE
+    return messages.clearedActive
   }
 
   if (permissions.onClearWaiting) {
-    return QUEUE_CHAT_NOTIFICATION_MESSAGES.CLEARED_WAITING
+    return messages.clearedWaiting
   }
 
   return null

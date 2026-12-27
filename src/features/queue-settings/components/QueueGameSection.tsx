@@ -3,6 +3,7 @@ import { useQueueSettings } from '../hooks/useQueueSettings.ts'
 import { QUEUE_GAME_DISPLAY_NAMES, QUEUE_GAME_NICKNAME_PATTERNS } from '../../../constants/queue.constants.ts'
 import { PANEL_TEXT_INPUT_FOCUS_CLASS, PANEL_TEXT_INPUT_SURFACE_CLASS } from '../../../constants/ui.constants.ts'
 import type { QueueGameKey, SettingsSectionProps } from '../types.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 import { SettingsSection } from './SettingsSection.tsx'
 
 /**
@@ -13,6 +14,7 @@ export const QueueGameSection: FC<SettingsSectionProps> = ({
   titleClassName = '',
 }) => {
   const { settings, updateSettings } = useQueueSettings()
+  const { messages } = useLocale()
 
   const handleGameChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const selectedKey = e.target.value as QueueGameKey | ''
@@ -33,7 +35,7 @@ export const QueueGameSection: FC<SettingsSectionProps> = ({
     <SettingsSection
       className={className}
       spaced
-      title="Валидация никнеймов для игры"
+      title={messages.queue.settings.sections.game}
       titleClassName={titleClassName}
     >
       <div className="flex flex-col gap-1 w-full min-w-0">
@@ -53,12 +55,12 @@ export const QueueGameSection: FC<SettingsSectionProps> = ({
         </select>
 
         <p className="text-[11px] text-base-content/50 mt-1 break-all h-1">
-          Активный паттерн:
+          {messages.queue.settings.game.activePattern}
           {settings.currentGame ? (
             <code className="bg-base-300 px-1 rounded text-primary">
               {QUEUE_GAME_NICKNAME_PATTERNS[settings.currentGame.key]}
             </code>
-          ) : ' не выбрано'}
+          ) : messages.queue.settings.game.notSelected}
         </p>
       </div>
     </SettingsSection>

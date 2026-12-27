@@ -1,8 +1,5 @@
-import {
-  QUEUE_CHAT_MESSAGE_SEPARATOR,
-  QUEUE_LIST_SEPARATOR,
-  QUEUE_STATUS_MESSAGE_LABELS,
-} from '../../../constants/queue.constants.ts'
+import { QUEUE_CHAT_MESSAGE_SEPARATOR, QUEUE_LIST_SEPARATOR } from '../../../constants/queue.constants.ts'
+import type { Messages } from '../../locale/locales/index.ts'
 import { fitChatMessage } from '../../../services/twitch/utils/fitChatMessage.ts'
 import { formatHiddenMembersCount } from './formatHiddenMembersCount.ts'
 import { formatMember } from './formatMember.ts'
@@ -21,6 +18,8 @@ export interface FormatQueueStatusMessageArgs extends Pick<QueueSettings, 'maxQu
   header?: string;
   /** Разделитель между заголовком и составом. */
   separator?: string;
+  /** Переводы сообщений бота для текущего языка интерфейса. */
+  messages: Messages['queue']['chatMessages'];
 }
 
 /**
@@ -34,7 +33,9 @@ export const formatQueueStatusMessage = ({
   prefix = '',
   header = '',
   separator = ' ',
+  messages,
 }: FormatQueueStatusMessageArgs): string => {
+  const { statusLabels } = messages
   const activeMembers = activeUsernames.map(nick => formatMember({ mark: marks.active, nickname: nick }))
   const waitingMembers = waitingUsernames.map(nick => formatMember({ mark: marks.waiting, nickname: nick }))
   const head = header ? formatPrefixedMessage(header, prefix) : prefix
@@ -50,17 +51,17 @@ export const formatQueueStatusMessage = ({
 
       if (visibleActive > 0) {
         const hidden = activeMembers.length - visibleActive
-        parts.push(`${QUEUE_STATUS_MESSAGE_LABELS.ACTIVE} ${activeMembers.slice(0, visibleActive).join(QUEUE_LIST_SEPARATOR)}${formatHiddenMembersCount(hidden)}`)
+        parts.push(`${statusLabels.active} ${activeMembers.slice(0, visibleActive).join(QUEUE_LIST_SEPARATOR)}${formatHiddenMembersCount(hidden)}`)
       }
 
       if (visibleWaiting > 0) {
         const hidden = waitingMembers.length - visibleWaiting
-        parts.push(`${QUEUE_STATUS_MESSAGE_LABELS.WAITING} ${waitingMembers.slice(0, visibleWaiting).join(QUEUE_LIST_SEPARATOR)}${formatHiddenMembersCount(hidden)}`)
+        parts.push(`${statusLabels.waiting} ${waitingMembers.slice(0, visibleWaiting).join(QUEUE_LIST_SEPARATOR)}${formatHiddenMembersCount(hidden)}`)
       } else if (waitingMembers.length > 0 && visibleActive === activeMembers.length) {
-        parts.push(`${QUEUE_STATUS_MESSAGE_LABELS.WAITING}${formatHiddenMembersCount(waitingMembers.length)}`)
+        parts.push(`${statusLabels.waiting}${formatHiddenMembersCount(waitingMembers.length)}`)
       }
 
-      let core = `${counter} ${QUEUE_STATUS_MESSAGE_LABELS.EMPTY}`
+      let core = `${counter} ${statusLabels.empty}`
       if (parts.length > 0) {
         core = `${counter} ${parts.join(QUEUE_CHAT_MESSAGE_SEPARATOR)}`
       }

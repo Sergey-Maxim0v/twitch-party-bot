@@ -5,6 +5,7 @@ import {
   TWITCH_TOKEN_VALIDATION_TIMEOUT_MS,
 } from '../../../constants/auth.constants.ts'
 import { isFilledString } from '../../../utils/strings.ts'
+import { getMessages } from '../../locale/store/localeStore.ts'
 import type { TwitchUserData } from '../types'
 
 /**
@@ -38,7 +39,7 @@ export const validateTwitchToken = async (token: string): Promise<TwitchTokenVal
     }
 
     if (!response.ok) {
-      console.error(`Ошибка проверки токена Twitch: HTTP ${response.status}`)
+      console.error(getMessages().auth.validationLog.httpError(response.status))
       return { status: TWITCH_TOKEN_VALIDATION_STATUSES.UNAVAILABLE }
     }
 
@@ -57,7 +58,7 @@ export const validateTwitchToken = async (token: string): Promise<TwitchTokenVal
       },
     }
   } catch (error) {
-    console.error('Ошибка сети при валидации токена:', error)
+    console.error(getMessages().auth.validationLog.networkError, error)
     return { status: TWITCH_TOKEN_VALIDATION_STATUSES.UNAVAILABLE }
   }
 }

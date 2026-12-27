@@ -26,6 +26,11 @@ export const TWITCH_CHAT_STORAGE_KEYS = {
 export const THEME_STORAGE_KEY = 'twitch_party_theme'
 
 /**
+ * Ключ localStorage для выбранного языка интерфейса.
+ */
+export const LOCALE_STORAGE_KEY = 'twitch_party_locale'
+
+/**
  * Ключ localStorage для включения анимированного фона.
  */
 export const ANIMATED_BACKGROUND_STORAGE_KEY = 'twitch_party_animated_background'
@@ -57,16 +62,4 @@ export const AUTH_STORAGE_KEYS = {
 export const WEB_STORAGE_PROBE = {
   KEY: '__tqp_web_storage_probe__',
   VALUE: '1',
-} as const
-
-/**
- * Тексты ошибок доступа к Web Storage.
- */
-export const WEB_STORAGE_ERRORS = {
-  ACCESS: 'Web Storage недоступен',
-  READ: 'Ошибка чтения Web Storage',
-  WRITE: 'Ошибка записи в Web Storage',
-  REMOVE: 'Ошибка удаления из Web Storage',
-  PARSE: 'Ошибка разбора значения Web Storage',
-  SERIALIZE: 'Ошибка сериализации значения для Web Storage',
 } as const

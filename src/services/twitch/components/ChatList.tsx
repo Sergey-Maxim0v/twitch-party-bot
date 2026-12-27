@@ -1,5 +1,6 @@
 import { ChatMessage } from './ChatMessage.tsx'
 import type { ChatDisplayOptions, ParsedIrcMessage, TwitchEmoteDictionary } from '../types.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 
 interface ChatListProps extends ChatDisplayOptions {
   messages: ParsedIrcMessage[];
@@ -19,6 +20,7 @@ export const ChatList = ({
   showEmotes,
   emoteDictionary,
 }: ChatListProps) => {
+  const { messages: localeMessages } = useLocale()
   const reversedMessages = [...messages].reverse()
 
   return (
@@ -26,7 +28,7 @@ export const ChatList = ({
       {messages.length === 0 ? (
         <div className="flex items-center justify-center h-full">
           <span className="text-xs text-base-content/40 italic">
-            Ожидание сообщений из чата...
+            {localeMessages.twitchChat.waiting}
           </span>
         </div>
       ) : (

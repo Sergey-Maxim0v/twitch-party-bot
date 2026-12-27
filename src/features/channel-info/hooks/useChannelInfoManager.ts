@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/hooks/useAuth.ts'
 import { useSocketContext } from '../../../services/socket/hooks/useSocketContext.ts'
 import { SOCKET_CONNECTION_STATUSES } from '../../../services/socket/types.ts'
 import { useTwitchSubscription } from '../../../services/twitch/hooks/useTwitchSubscription.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 import { isRoomStateInitialization } from '../../../services/twitch/utils/roomState.ts'
 import type { ParsedIrcMessage } from '../../../services/twitch/types.ts'
 import { areChannelRolesEqual, EMPTY_CHANNEL_ROLES, parseChannelRoles } from '../utils/parseChannelRoles.ts'
@@ -47,6 +48,7 @@ const createInitialChannelInfo = (): ChannelInfoState => ({
  */
 export const useChannelInfoManager = () => {
   const { activeChannel, session, isAuthenticated, hasSelectedChannel } = useAuth()
+  const { messages } = useLocale()
   const { connectionStatus } = useSocketContext()
 
   const [state, setState] = useState<ChannelInfoState>(createInitialChannelInfo)
@@ -75,7 +77,7 @@ export const useChannelInfoManager = () => {
           ...prevState,
           channel,
           roomTags,
-          restrictions: parseChannelRestrictions(roomTags),
+          restrictions: parseChannelRestrictions(roomTags, messages.twitchChat.roomState),
         }
       })
       return
@@ -94,7 +96,7 @@ export const useChannelInfoManager = () => {
 
       return { ...prevState, channel, roles: nextRoles, hasRolesData: true }
     })
-  }, [channel, userLogin])
+  }, [channel, userLogin, messages.twitchChat.roomState])
 
   useTwitchSubscription(handleIncomingMessage, { enabled: isAuthenticated && hasSelectedChannel })
 

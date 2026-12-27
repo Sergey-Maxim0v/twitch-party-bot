@@ -1,4 +1,5 @@
-import { TWITCH_ROOM_STATE_MESSAGES, TWITCH_ROOM_STATE_TAGS } from '../../../constants/twitch.constants.ts'
+import { TWITCH_ROOM_STATE_TAGS } from '../../../constants/twitch.constants.ts'
+import type { Messages } from '../../../features/locale/locales/index.ts'
 
 /** Ограничение доступа к чату, разобранное из тегов ROOMSTATE. */
 export interface RoomStateRestriction {
@@ -65,7 +66,10 @@ export const isRoomStateInitialization = (tags: Record<string, string>): boolean
  * @param tags - Теги входящего сообщения.
  * @returns Ограничения, присутствующие в пакете, с их состоянием и сообщениями.
  */
-export const parseRoomStateRestrictions = (tags: Record<string, string>): RoomStateRestrictions => {
+export const parseRoomStateRestrictions = (
+  tags: Record<string, string>,
+  messages: Messages['twitchChat']['roomState'],
+): RoomStateRestrictions => {
   const restrictions: RoomStateRestrictions = {}
 
   const subsOnly = tags[TWITCH_ROOM_STATE_TAGS.SUBS_ONLY]
@@ -75,10 +79,10 @@ export const parseRoomStateRestrictions = (tags: Record<string, string>): RoomSt
 
     restrictions[TWITCH_ROOM_STATE_TAGS.SUBS_ONLY] = {
       isActive,
-      description: 'только для подписчиков',
+      description: messages.description.subscribers,
       message: isActive
-        ? TWITCH_ROOM_STATE_MESSAGES.SUBS_ONLY_ENABLED
-        : TWITCH_ROOM_STATE_MESSAGES.SUBS_ONLY_DISABLED,
+        ? messages.subscribersEnabled
+        : messages.subscribersDisabled,
     }
   }
 
@@ -89,10 +93,10 @@ export const parseRoomStateRestrictions = (tags: Record<string, string>): RoomSt
 
     restrictions[TWITCH_ROOM_STATE_TAGS.EMOTE_ONLY] = {
       isActive,
-      description: 'только смайлы',
+      description: messages.description.emotes,
       message: isActive
-        ? TWITCH_ROOM_STATE_MESSAGES.EMOTE_ONLY_ENABLED
-        : TWITCH_ROOM_STATE_MESSAGES.EMOTE_ONLY_DISABLED,
+        ? messages.emotesEnabled
+        : messages.emotesDisabled,
     }
   }
 
@@ -103,10 +107,10 @@ export const parseRoomStateRestrictions = (tags: Record<string, string>): RoomSt
 
     restrictions[TWITCH_ROOM_STATE_TAGS.SLOW] = {
       isActive,
-      description: isActive ? `медленный режим (${slow} сек.)` : 'медленный режим',
+      description: isActive ? messages.description.slow(slow) : messages.description.slowDisabled,
       message: isActive
-        ? TWITCH_ROOM_STATE_MESSAGES.SLOW_ENABLED(slow)
-        : TWITCH_ROOM_STATE_MESSAGES.SLOW_DISABLED,
+        ? messages.slowEnabled(slow)
+        : messages.slowDisabled,
     }
   }
 
@@ -117,10 +121,10 @@ export const parseRoomStateRestrictions = (tags: Record<string, string>): RoomSt
 
     restrictions[TWITCH_ROOM_STATE_TAGS.FOLLOWERS_ONLY] = {
       isActive,
-      description: 'только для фолловеров',
+      description: messages.description.followers,
       message: isActive
-        ? TWITCH_ROOM_STATE_MESSAGES.FOLLOWERS_ONLY_ENABLED(parseInt(followersOnly, 10))
-        : TWITCH_ROOM_STATE_MESSAGES.FOLLOWERS_ONLY_DISABLED,
+        ? messages.followersEnabled(parseInt(followersOnly, 10))
+        : messages.followersDisabled,
     }
   }
 
@@ -131,10 +135,10 @@ export const parseRoomStateRestrictions = (tags: Record<string, string>): RoomSt
 
     restrictions[TWITCH_ROOM_STATE_TAGS.R9K] = {
       isActive,
-      description: 'уникальные сообщения',
+      description: messages.description.unique,
       message: isActive
-        ? TWITCH_ROOM_STATE_MESSAGES.R9K_ENABLED
-        : TWITCH_ROOM_STATE_MESSAGES.R9K_DISABLED,
+        ? messages.uniqueEnabled
+        : messages.uniqueDisabled,
     }
   }
 

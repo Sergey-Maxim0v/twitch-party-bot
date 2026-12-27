@@ -1,3 +1,5 @@
+import { getMessages } from '../features/locale/store/localeStore.ts'
+
 /**
  * Базовый URL Twitch Helix API.
  */
@@ -240,9 +242,9 @@ export const TWITCH_EMOTE_LOG_PREFIX = '[Twitch Emotes]'
  * Тексты сообщений о загрузке эмоций Twitch в консоли.
  */
 export const TWITCH_EMOTE_LOG_MESSAGES = {
-  HTTP_ERROR: (status: number): string => `Не удалось загрузить эмоции Twitch: HTTP ${status}`,
-  NETWORK_ERROR: 'Ошибка сети при загрузке эмоций Twitch:',
-  UNAUTHORIZED: 'Twitch отклонил токен при загрузке эмоций.',
+  HTTP_ERROR: (status: number): string => getMessages().twitchChat.logs.emotes.httpError(status),
+  get NETWORK_ERROR() { return getMessages().twitchChat.logs.emotes.networkError },
+  get UNAUTHORIZED() { return getMessages().twitchChat.logs.emotes.unauthorized },
 } as const
 
 /**
@@ -296,8 +298,8 @@ export const TWITCH_IRC_PARSER_LOG_PREFIX = '[IRC Parser]'
  * Тексты сообщений парсера IRC в консоли.
  */
 export const TWITCH_IRC_PARSER_LOG_MESSAGES = {
-  PARSE_FAILED: 'Не удалось разобрать сообщение:',
-  UNEXPECTED_DATA_TYPE: (dataType: string): string => `Ожидалась строка, получено: ${dataType}`,
+  get PARSE_FAILED() { return getMessages().twitchChat.logs.ircParser.parseFailed },
+  UNEXPECTED_DATA_TYPE: (dataType: string): string => getMessages().twitchChat.logs.ircParser.unexpectedDataType(dataType),
 } as const
 
 /**
@@ -309,43 +311,17 @@ export const TWITCH_IRC_CLIENT_LOG_PREFIX = '[TwitchIRC Client]'
  * Тексты сообщений IRC-клиента в консоли.
  */
 export const TWITCH_IRC_CLIENT_LOG_MESSAGES = {
-  CHANNEL_CHANGE_ERROR: 'Ошибка в обработчике смены канала',
-  CHANNEL_NOT_SET: 'Невозможно отправить сообщение: канал не задан',
-  INVALID_SESSION_PARAMS: 'Подключение отклонено: некорректные параметры сессии',
-  SOCKET_ERROR: 'Ошибка сокета',
-} as const
-
-/**
- * Причины недоставки сообщений в чат Twitch.
- */
-export const CHAT_SEND_FAIL_REASONS = {
-  CHANNEL_CHANGED: 'канал чата изменён',
-  CONNECTION_RESTARTED: 'соединение с чатом переподключено',
-  NOT_INITIALIZED: 'соединение с Twitch не инициализировано',
-  NO_CONFIRMATION: 'подтверждение от Twitch не получено',
-  QUEUE_OVERFLOW: 'очередь неподтверждённых сообщений переполнена',
-  SOCKET_CLOSED: 'соединение с чатом закрыто',
+  get CHANNEL_CHANGE_ERROR() { return getMessages().twitchChat.logs.ircClient.channelChangeError },
+  get CHANNEL_NOT_SET() { return getMessages().twitchChat.logs.ircClient.channelNotSet },
+  get INVALID_SESSION_PARAMS() { return getMessages().twitchChat.logs.ircClient.invalidSessionParams },
+  get SOCKET_ERROR() { return getMessages().twitchChat.logs.ircClient.socketError },
 } as const
 
 /**
  * Тексты сообщений журнала приложения об истории чата Twitch.
  */
 export const TWITCH_CHAT_HISTORY_LOG_MESSAGES = {
-  CHANNEL_CHANGED: 'История чата очищена (смена канала).',
-} as const
-
-/**
- * Тексты сообщений журнала приложения о доступе к чату Twitch.
- */
-export const TWITCH_CHAT_ACCESS_LOG_MESSAGES = {
-  ACTIVE_RESTRICTIONS: (restrictions: string[]): string => `Активные ограничения чата: ${restrictions.join(', ')}.`,
-  AUTH_FAILED: 'Twitch отклонил авторизацию, подключение к чату невозможно.',
-  BAN_INVALID_TIMEOUT: 'Аккаунт забанен (некорректный формат времени таймаута).',
-  BAN_PERMANENT: 'Аккаунт перманентно забанен на канале.',
-  RESTRICTION_REMOVED: 'Ограничение чата досрочно снято.',
-  TIMEOUT: (duration: string): string => `Аккаунт получил таймаут на ${duration} сек.`,
-  TIMEOUT_EXPIRED: 'Время таймаута истекло.',
-  UNKNOWN_SEND_ERROR: (msgId?: string): string => `Неизвестная ошибка отправки сообщения Twitch (${msgId}).`,
+  get CHANNEL_CHANGED() { return getMessages().twitchChat.logs.history.channelChanged },
 } as const
 
 /**
@@ -424,10 +400,13 @@ export const TWITCH_IRC_USER_TYPES = {
 
 /**
  * Идентификаторы параметров тегов USERNOTICE.
+ *
+ * @see https://dev.twitch.tv/docs/chat/irc/#usernotice-tags
  */
 export const TWITCH_IRC_MSG_PARAMS = {
   CUMULATIVE_MONTHS: 'msg-param-cumulative-months',
   MASS_GIFT_COUNT: 'msg-param-mass-gift-count',
+  MOD_MONTHS: 'msg-param-months',
   RECIPIENT_DISPLAY_NAME: 'msg-param-recipient-display-name',
   RECIPIENT_USER_NAME: 'msg-param-recipient-user-name',
   VALUE: 'msg-param-value',
@@ -435,28 +414,15 @@ export const TWITCH_IRC_MSG_PARAMS = {
 } as const
 
 /**
- * Никнейм и отображаемое имя системных сообщений.
- */
-export const TWITCH_SYSTEM_MESSAGE_AUTHOR = {
-  NICK: 'система',
-  DISPLAY_NAME: 'Система',
-} as const
-
-/**
- * Никнейм и отображаемое имя сообщений-объявлений.
- */
-export const TWITCH_ANNOUNCEMENT_AUTHOR = {
-  NICK: 'объявление',
-  DISPLAY_NAME: 'Объявление',
-} as const
-
-/**
  * Идентификаторы IRC-сообщений, определяющие тип системного события.
+ *
+ * @see https://dev.twitch.tv/docs/chat/irc/#usernotice-tags
  */
 export const TWITCH_IRC_MSG_IDS = {
   ANNOUNCEMENT: 'announcement',
   ANONSUBGIFT: 'anonsubgift',
   BITSBADGETIER: 'bitsbadgetier',
+  MODIVERSARY: 'modiversary',
   RAID: 'raid',
   RESUB: 'resub',
   SUB: 'sub',
@@ -504,21 +470,3 @@ export const TWITCH_ROOM_STATE_NOTICE_TEXTS = [
   'This room is now in slow mode',
   'This room is no longer in slow mode',
 ] as const
-
-/**
- * Системные сообщения о режимах ограничения доступа к чату Twitch.
- */
-export const TWITCH_ROOM_STATE_MESSAGES = {
-  SUBS_ONLY_ENABLED: 'Включен режим "Только для подписчиков".',
-  SUBS_ONLY_DISABLED: 'Режим "Только для подписчиков" отключен.',
-  EMOTE_ONLY_ENABLED: 'Включен режим "Только смайлы".',
-  EMOTE_ONLY_DISABLED: 'Режим "Только смайлы" отключен.',
-  FOLLOWERS_ONLY_ENABLED: (minutes: number): string => minutes === 0
-    ? 'Включен режим "Только для фолловеров".'
-    : `Включен режим "Только для фолловеров" (минимум ${minutes} мин.).`,
-  FOLLOWERS_ONLY_DISABLED: 'Режим "Только для фолловеров" отключен.',
-  SLOW_ENABLED: (seconds: string): string => `Включен медленный режим (${seconds} сек.).`,
-  SLOW_DISABLED: 'Медленный режим отключен.',
-  R9K_ENABLED: 'Включен режим уникальных сообщений.',
-  R9K_DISABLED: 'Режим уникальных сообщений отключен.',
-} as const

@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { ERROR_SOURCES } from '../../../constants/error.constants.ts'
+import { getMessages } from '../../../features/locale/store/localeStore.ts'
 import { reportError } from '../../../utils/errorReporter.ts'
 import type { ErrorBoundaryProps, ErrorBoundaryState } from '../types.ts'
 import { createErrorTrail } from '../utils/createErrorTrail.ts'
@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
    * Источник ошибок защищаемой зоны для журнала.
    */
   private get source(): string {
-    return this.props.label ?? ERROR_SOURCES.APP
+    return this.props.label ?? getMessages().error.sources.app
   }
 
   /**

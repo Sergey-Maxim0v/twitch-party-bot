@@ -7,9 +7,9 @@ import { QueueElementModal } from './QueueElementModal.tsx'
 import { useQueueSettings } from '../../queue-settings/hooks/useQueueSettings.ts'
 import { useQueue } from '../hooks/useQueue.ts'
 import { APP_LOG_SOURCES } from '../../app-logs/types.ts'
-import { QUEUE_COMMAND_LABELS } from '../../../constants/queue.constants.ts'
 import { formatTimeWithSeconds } from '../../../utils/dateTime.ts'
 import { useActorUsername } from '../../auth/hooks/useActorUsername.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * Карточка участника очереди с ролями, игровым ником и действиями.
@@ -20,6 +20,7 @@ export const QueueElement: FC<QueueEntryProps> = ({
   queueType,
 }) => {
   const { settings } = useQueueSettings()
+  const { messages } = useLocale()
   const actorUsername = useActorUsername()
   const { removePlayerFromQueue, banPlayerFromQueue, removePlayerFromAllQueues } = useQueue()
 
@@ -67,7 +68,7 @@ export const QueueElement: FC<QueueEntryProps> = ({
   const handleCopyNickname = (): void => {
     const nameToCopy = gameNickname || displayedUsername || username
     navigator.clipboard.writeText(nameToCopy).catch(err => {
-      console.error('Не удалось скопировать текст: ', err)
+      console.error(messages.queue.diagnostics.copyNicknameFailed, err)
     })
   }
 
@@ -121,7 +122,7 @@ export const QueueElement: FC<QueueEntryProps> = ({
           className="tooltip tooltip-right mt-0.5 shrink-0 cursor-grab touch-none rounded-lg p-1
             text-base-content/25 transition-colors hover:bg-base-200/70 hover:text-base-content/60
             active:cursor-grabbing active:before:hidden active:after:hidden"
-          data-tip="Зажмите, чтобы перетащить игрока"
+          data-tip={messages.queue.player.dragTooltip}
         >
           <LuGripVertical className="h-4 w-4" />
         </div>
@@ -139,9 +140,9 @@ export const QueueElement: FC<QueueEntryProps> = ({
 
           <div className="flex h-4 shrink-0 items-center gap-1.5">
             {[
-              { isVisible: isModerator, label: 'Модер', dotClassName: 'bg-success' },
+              { isVisible: isModerator, label: messages.queue.player.moderator, dotClassName: 'bg-success' },
               { isVisible: isVip, label: 'VIP', dotClassName: 'bg-warning' },
-              { isVisible: isSubscriber, label: 'Саб', dotClassName: 'bg-primary' },
+              { isVisible: isSubscriber, label: messages.queue.player.subscriber, dotClassName: 'bg-primary' },
             ].filter(role => role.isVisible).map(role => (
               <span
                 className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide text-base-content/45"
@@ -163,7 +164,7 @@ export const QueueElement: FC<QueueEntryProps> = ({
                 border-base-300/60 bg-base-200/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold
                 text-base-content/70 transition-colors hover:border-base-300 hover:bg-base-200 hover:text-base-content"
               onClick={handleCopyNickname}
-              title="Кликните, чтобы скопировать ник"
+              title={messages.queue.player.copyNicknameTooltip}
               type="button"
             >
               <LuGamepad className="h-2.5 w-2.5 text-base-content/40" />
@@ -183,10 +184,10 @@ export const QueueElement: FC<QueueEntryProps> = ({
 
         <div className="flex items-center justify-end gap-0.5">
           <button
-            aria-label="Подробнее"
+            aria-label={messages.queue.player.details}
             className="tooltip tooltip-top rounded-lg p-1.5 text-base-content/30 transition-colors
               hover:bg-base-200/70 hover:text-base-content/70"
-            data-tip="Подробнее"
+            data-tip={messages.queue.player.details}
             onClick={openModal}
             type="button"
           >
@@ -194,10 +195,10 @@ export const QueueElement: FC<QueueEntryProps> = ({
           </button>
 
           <button
-            aria-label="Забанить"
+            aria-label={messages.queue.player.ban}
             className={`tooltip tooltip-top ${queueType === QUEUE_TYPES.HISTORY ? 'tooltip-end' : ''} rounded-lg p-1.5 text-base-content/25 
             transition-colors hover:bg-error/10 hover:text-error`}
-            data-tip="Забанить"
+            data-tip={messages.queue.player.ban}
             onClick={handleBan}
             type="button"
           >
@@ -206,10 +207,14 @@ export const QueueElement: FC<QueueEntryProps> = ({
 
           {queueType !== QUEUE_TYPES.HISTORY && (
             <button
-              aria-label={QUEUE_COMMAND_LABELS.delete}
+              aria-label={queueType === QUEUE_TYPES.WAITING
+                ? messages.queue.player.deleteFromWaiting
+                : messages.queue.player.deleteFromQueue}
               className="tooltip tooltip-top tooltip-end rounded-lg p-1.5 text-base-content/25 transition-colors
                 hover:bg-error/10 hover:text-error"
-              data-tip={queueType === QUEUE_TYPES.WAITING ? 'Удалить из ожидающих' : 'Удалить из очереди'}
+              data-tip={queueType === QUEUE_TYPES.WAITING
+                ? messages.queue.player.deleteFromWaiting
+                : messages.queue.player.deleteFromQueue}
               onClick={handleDelete}
               type="button"
             >

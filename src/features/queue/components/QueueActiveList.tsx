@@ -5,12 +5,14 @@ import type { QueueListProps } from '../../../components/QueueCollapse.tsx'
 import { QueueDropList } from './QueueDropList.tsx'
 import { QUEUE_TYPES } from '../types.ts'
 import { formatQueueBadge } from '../utils/formatQueueBadge.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * Список игроков текущей активной очереди.
  */
 export const QueueActiveList: FC<QueueListProps> = ({ className = '', onOpenChange, open }) => {
   const { activeQueue } = useQueue()
+  const { messages } = useLocale()
   const { settings } = useQueueSettings()
 
   const queueLength = activeQueue?.length ?? 0
@@ -37,7 +39,7 @@ export const QueueActiveList: FC<QueueListProps> = ({ className = '', onOpenChan
       open={open}
       players={activeQueue}
       queueType={QUEUE_TYPES.ACTIVE}
-      title="Текущая очередь"
+      title={messages.queue.lists.active}
     />
   )
 }

@@ -1,4 +1,5 @@
 import type { ConnectionStatus } from '../../socket/types.ts'
+import { getMessages } from '../../../features/locale/store/localeStore.ts'
 
 /**
  * Менеджер подписок на сетевой статус соединения.
@@ -25,7 +26,7 @@ export class ConnectionStateManager {
       try {
         callback(status)
       } catch (error) {
-        console.error('[ConnectionStateManager] Ошибка в onStatusChange коллбэке:', error)
+        console.error(`[ConnectionStateManager] ${getMessages().twitchChat.logs.diagnostics.connectionStateCallbackError}:`, error)
       }
     })
   }

@@ -16,11 +16,12 @@ export interface ChatMessageRole {
   icon: IconType;
   /** Ключ роли в данных пользователя. */
   key: ChatMessageRoleKey;
-  /** Доступное название роли. */
-  label: string;
   /** Классы подсветки сообщения в стиле DaisyUI. */
   messageClassName: string;
 }
+
+/** Роль с локализованной подписью для бейджа интерфейса. */
+export type LocalizedChatMessageRole = ChatMessageRole & { label: string }
 
 /** Классы оформления сообщений чата. */
 export const CHAT_MESSAGE_STYLES = {
@@ -66,28 +67,24 @@ export const CHAT_MESSAGE_ROLES: ChatMessageRole[] = [
     badgeClassName: 'badge-error',
     icon: LuTwitch,
     key: 'isBroadcaster',
-    label: 'Стример',
     messageClassName: 'bg-error/15 [:where([data-theme=dim])_&]:bg-error/5',
   },
   {
     badgeClassName: 'badge-success',
     icon: LuSword,
     key: 'isModerator',
-    label: 'Модератор',
     messageClassName: 'bg-success/15 [:where([data-theme=dim])_&]:bg-success/5',
   },
   {
     badgeClassName: 'badge-info',
     icon: LuGem,
     key: 'isVip',
-    label: 'VIP',
     messageClassName: 'bg-info/15 [:where([data-theme=dim])_&]:bg-info/5',
   },
   {
     badgeClassName: 'badge-secondary',
     icon: LuHeart,
     key: 'isSubscriber',
-    label: 'Подписчик',
     messageClassName: 'bg-secondary/12 [:where([data-theme=dim])_&]:bg-secondary/5',
   },
 ]

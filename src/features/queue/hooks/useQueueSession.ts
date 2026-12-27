@@ -10,6 +10,7 @@ import { handleFinishActiveQueue } from '../utils/handleFinishActiveQueue.ts'
 import { useQueueSettings } from '../../queue-settings/hooks/useQueueSettings.ts'
 import { useQueueNotification } from '../../queue-notification/hooks/useQueueNotification.ts'
 import type { BalanceQueuesArgs } from '../context/QueueInstance.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 interface UseQueueSessionArgs extends QueueStateAccess {
   isQueueOpen: boolean;
@@ -31,6 +32,7 @@ export const useQueueSession = ({
   pushLog,
 }: UseQueueSessionArgs) => {
   const { settings } = useQueueSettings()
+  const { messages } = useLocale()
   const {
     sendMessage,
     sendMessageOpen,
@@ -114,7 +116,11 @@ export const useQueueSession = ({
   }, [isQueueOpen, setIsQueueOpen, pushLog, setQueueChannel, clearBuffer])
 
   const finishActiveQueue = useCallback((args: QueueActionContext): QueueActionLog => {
-    const decision = handleFinishActiveQueue({ getState, setState })
+    const decision = handleFinishActiveQueue({
+      getState,
+      setState,
+      sessionName: messages.queue.sessionName,
+    })
     const logContext = { source: args.source, actorUsername: args.actorUsername }
     const result: QueueActionLog = decision.isEmpty
       ? { message: QUEUE_SESSION_LOG_MESSAGES.FINISHED_EMPTY, logStatus: APP_LOG_STATUSES.WARNING }
@@ -125,7 +131,12 @@ export const useQueueSession = ({
 
     if (!decision.isEmpty) {
       const nicknames = decision.playedPlayers.map(user => user.displayedUsername ?? user.username)
-      sendMessage(formatFinishedQueueMessage({ nicknames, marks: settings.marks, prefix: settings.messagePrefix }))
+      sendMessage(formatFinishedQueueMessage({
+        nicknames,
+        marks: settings.marks,
+        prefix: settings.messagePrefix,
+        messages: messages.queue.chatMessages,
+      }))
     }
 
     if (!args.silentLog) {
@@ -154,7 +165,7 @@ export const useQueueSession = ({
     }
 
     return result
-  }, [getState, setState, sendMessage, settings.marks, settings.messagePrefix, settings.moveOnSizeChange, pushLog, isQueueOpen, setQueueChannel, clearBuffer, setIsQueueOpen, balanceQueues])
+  }, [getState, setState, messages.queue.sessionName, messages.queue.chatMessages, sendMessage, settings.marks, settings.messagePrefix, settings.moveOnSizeChange, pushLog, isQueueOpen, setQueueChannel, clearBuffer, setIsQueueOpen, balanceQueues])
 
   return { openQueue, closeQueue, autoCloseQueue, finishActiveQueue, balanceQueues }
 }

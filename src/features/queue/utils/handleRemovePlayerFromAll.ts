@@ -1,6 +1,6 @@
-import { QUEUE_REMOVE_LOG_MESSAGES, QUEUE_TYPE_LABELS } from '../../../constants/queue.constants.ts'
+import { QUEUE_REMOVE_LOG_MESSAGES } from '../../../constants/queue.constants.ts'
 import type { QueueContextValue } from '../context/QueueInstance.ts'
-import type { QueueHandlerArgs, QueuePlayer } from '../types.ts'
+import type { MutableQueueType, QueueHandlerArgs, QueuePlayer } from '../types.ts'
 import { isSameQueuePlayer } from './queuePlayers.utils.ts'
 import {
   resolvePlayerName,
@@ -12,7 +12,9 @@ import {
 type HandleRemovePlayerFromAllArgs = QueueHandlerArgs & Pick<
   Parameters<QueueContextValue['removePlayerFromAllQueues']>[0],
   'userId' | 'username' | 'displayedUsername'
->
+> & {
+  queueTypeLabels: Record<MutableQueueType, string>;
+}
 
 /** Удаляет игрока из всех очередей и возвращает результат операции. */
 export const handleRemovePlayerFromAll = ({
@@ -25,6 +27,7 @@ export const handleRemovePlayerFromAll = ({
   setState,
   pushLog,
   silentLog = false,
+  queueTypeLabels,
 }: HandleRemovePlayerFromAllArgs): RemovePlayerResult => {
   const prev = getState()
   const target = { userId, username }
@@ -48,8 +51,8 @@ export const handleRemovePlayerFromAll = ({
     const foundPlayer = activeMatches[0] ?? waitingMatches[0]
     const playerName = resolvePlayerName({ displayedUsername, username, player: foundPlayer })
     const removedFrom = [
-      activeMatches.length > 0 ? QUEUE_TYPE_LABELS.active : null,
-      waitingMatches.length > 0 ? QUEUE_TYPE_LABELS.waiting : null,
+      activeMatches.length > 0 ? queueTypeLabels.active : null,
+      waitingMatches.length > 0 ? queueTypeLabels.waiting : null,
     ].filter(label => label !== null).join(QUEUE_REMOVE_LOG_MESSAGES.QUEUE_TYPES_SEPARATOR)
 
     decision = {

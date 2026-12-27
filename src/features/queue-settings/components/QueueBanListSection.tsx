@@ -7,6 +7,7 @@ import { useQueue } from '../../queue/hooks/useQueue.ts'
 import { PANEL_TEXT_INPUT_SURFACE_CLASS, SETTINGS_INPUT_CLASS } from '../../../constants/ui.constants.ts'
 import { SettingsSection } from './SettingsSection.tsx'
 import type { SettingsSectionProps } from '../types.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * Секция управления банлистом очереди.
@@ -17,6 +18,7 @@ export const QueueBanListSection: FC<SettingsSectionProps> = ({
 }) => {
   const { banPlayerFromQueue, unbanPlayerFromQueue } = useQueue()
   const { settings } = useQueueSettings()
+  const { messages } = useLocale()
   const banList = settings.banList || []
 
   const actorUsername = useActorUsername('')
@@ -56,7 +58,7 @@ export const QueueBanListSection: FC<SettingsSectionProps> = ({
     <SettingsSection
       className={className}
       spaced
-      title="Банлист очереди"
+      title={messages.queue.settings.sections.banList}
       titleClassName={titleClassName}
     >
       <div className="p-3 rounded-xl bg-base-100/40 border border-base-300 space-y-2 w-full min-w-0">
@@ -75,7 +77,7 @@ export const QueueBanListSection: FC<SettingsSectionProps> = ({
                 <button
                   className="btn btn-square btn-sm btn-error btn-outline shrink-0"
                   onClick={() => handleRemoveRow(username)}
-                  title="Удалить из списка"
+                  title={messages.queue.settings.banList.remove}
                   type="button"
                 >
                   <LuTrash2 className="w-4 h-4" />
@@ -90,7 +92,7 @@ export const QueueBanListSection: FC<SettingsSectionProps> = ({
             className={SETTINGS_INPUT_CLASS}
             onChange={e => setNewUsername(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Добавить никнейм на Twitch..."
+            placeholder={messages.queue.settings.banList.addPlaceholder}
             type="text"
             value={newUsername}
           />
@@ -98,7 +100,7 @@ export const QueueBanListSection: FC<SettingsSectionProps> = ({
             className="btn btn-square btn-sm btn-primary shrink-0"
             disabled={!newUsername.trim()}
             onClick={handleAddRow}
-            title="Добавить в список"
+            title={messages.queue.settings.banList.add}
             type="button"
           >
             <LuPlus className="w-4 h-4" />

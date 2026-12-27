@@ -1,10 +1,6 @@
 import type { QueueSettings } from '../../queue-settings/types.ts'
-import {
-  QUEUE_CHAT_NOTIFICATION_MESSAGES,
-  QUEUE_COMMAND_CHAT_DESCRIPTIONS,
-  QUEUE_COMMAND_LIST_TITLE,
-  QUEUE_LIST_SEPARATOR,
-} from '../../../constants/queue.constants.ts'
+import type { Messages } from '../../locale/locales/index.ts'
+import { QUEUE_LIST_SEPARATOR } from '../../../constants/queue.constants.ts'
 import { fitChatMessage } from '../../../services/twitch/utils/fitChatMessage.ts'
 import { formatHiddenMembersCount } from './formatHiddenMembersCount.ts'
 import { formatPrefixedMessage } from './formatPrefixedMessage.ts'
@@ -14,6 +10,8 @@ interface FormatQueueOpenMessageArgs {
   commands: QueueSettings['commands'];
   /** Префикс автоматических сообщений. */
   prefix: QueueSettings['messagePrefix'];
+  /** Переводы сообщений бота для текущего языка интерфейса. */
+  messages: Messages['queue']['chatMessages'];
 }
 
 /**
@@ -22,26 +20,28 @@ interface FormatQueueOpenMessageArgs {
 export const formatQueueOpenMessage = ({
   commands,
   prefix,
+  messages,
 }: FormatQueueOpenMessageArgs): string => {
+  const { commandDescriptions, notifications, commandListTitle } = messages
   const availableCommands = [
-    { command: commands.join, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.JOIN },
-    { command: commands.leave, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.LEAVE },
-    { command: commands.show, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.SHOW },
-    { command: commands.start, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.START },
-    { command: commands.stop, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.STOP },
-    { command: commands.play, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.PLAY },
-    { command: commands.clear, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.CLEAR },
-    { command: commands.add, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.ADD },
-    { command: commands.delete, description: QUEUE_COMMAND_CHAT_DESCRIPTIONS.DELETE },
+    { command: commands.join, description: commandDescriptions.join },
+    { command: commands.leave, description: commandDescriptions.leave },
+    { command: commands.show, description: commandDescriptions.show },
+    { command: commands.start, description: commandDescriptions.start },
+    { command: commands.stop, description: commandDescriptions.stop },
+    { command: commands.play, description: commandDescriptions.play },
+    { command: commands.clear, description: commandDescriptions.clear },
+    { command: commands.add, description: commandDescriptions.add },
+    { command: commands.delete, description: commandDescriptions.delete },
   ]
     .filter(({ command }) => !command.isModeratorOnly)
     .map(({ command, description }) => `${command.name} ${description}`)
 
-  const baseMessage = formatPrefixedMessage(QUEUE_CHAT_NOTIFICATION_MESSAGES.QUEUE_OPENED, prefix)
+  const baseMessage = formatPrefixedMessage(notifications.queueOpened, prefix)
 
   if (availableCommands.length === 0) return baseMessage
 
-  const head = `${baseMessage} ${QUEUE_COMMAND_LIST_TITLE}`
+  const head = `${baseMessage} ${commandListTitle}`
 
   return fitChatMessage({
     build: ([visible]) => {

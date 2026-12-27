@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { AUTH_STORAGE_KEYS } from '../../../constants/storage.constants.ts'
-import { TWITCH_AUTH_UI_MESSAGES, TWITCH_CHANNEL_ERRORS } from '../../../constants/auth.constants.ts'
+import { getMessages } from '../../locale/store/localeStore.ts'
 import { validateChannelName } from '../utils/validateChannelName.ts'
 import { parseActiveChannel } from '../utils/parseActiveChannel.ts'
 import { useLocalStorage } from '../../../hooks/useLocalStorage.ts'
@@ -22,7 +22,9 @@ export const useTwitchChannelState = (sessionLogin: string | undefined) => {
 
   const [isChannelModalOpen, setIsChannelModalOpen] = useState<boolean>(false)
   const [channelError, setChannelError] = useState<string | null>(null)
-  const visibleChannelError = channelError ?? (hasInvalidStoredChannel ? TWITCH_CHANNEL_ERRORS.STORED_INVALID : null)
+  const visibleChannelError = channelError ?? (
+    hasInvalidStoredChannel ? getMessages().auth.channelErrors.storedInvalid : null
+  )
 
   const openChannelModal = useCallback(() => {
     setChannelError(null)
@@ -46,7 +48,7 @@ export const useTwitchChannelState = (sessionLogin: string | undefined) => {
 
   const selectOwnChannel = useCallback(() => {
     if (!sessionLogin) {
-      setChannelError(TWITCH_AUTH_UI_MESSAGES.SESSION_NOT_FOUND)
+      setChannelError(getMessages().auth.errors.sessionNotFound)
       return
     }
 
@@ -56,13 +58,15 @@ export const useTwitchChannelState = (sessionLogin: string | undefined) => {
   const selectCustomChannel = useCallback((channelName: string) => {
     const trimmed = channelName.trim().toLowerCase()
 
+    const { channelErrors } = getMessages().auth
+
     if (!trimmed) {
-      setChannelError(TWITCH_CHANNEL_ERRORS.EMPTY)
+      setChannelError(channelErrors.empty)
       return
     }
 
     if (!validateChannelName(trimmed)) {
-      setChannelError(TWITCH_CHANNEL_ERRORS.INVALID)
+      setChannelError(channelErrors.invalid)
       return
     }
 

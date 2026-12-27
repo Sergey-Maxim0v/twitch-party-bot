@@ -8,6 +8,7 @@ import {
 } from '../../../constants/chat-message.constants.ts'
 import { TWITCH_IRC_TAGS } from '../../../constants/twitch.constants.ts'
 import type { ChatDisplayOptions, ParsedIrcMessage, TwitchEmoteDictionary } from '../types.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 import { getAdaptedTwitchColors } from '../utils/getAdaptedTwitchColors.ts'
 import { getChatMessageSystemKind } from '../utils/getChatMessageSystemKind.ts'
 import { ChatMessageText } from './ChatMessageText.tsx'
@@ -31,11 +32,17 @@ export const ChatMessage: FC<ChatMessageProps> = ({
   showEmotes,
   emoteDictionary,
 }) => {
+  const { messages } = useLocale()
+  const localizedRoles = CHAT_MESSAGE_ROLES.map(item => ({
+    ...item,
+    label: messages.twitchChat.roles[item.key],
+  }))
+
   if (msg.isDeleted && !isShowDeletedMessages) return null
   if (msg.isSystem && msg.isChannelEvent && !showSystemNotifications) return null
 
   const role = highlightRoles && !msg.isSystem
-    ? CHAT_MESSAGE_ROLES.find(item => msg.user[item.key])
+    ? localizedRoles.find(item => msg.user[item.key])
     : undefined
   const isHighlighted = msg.isHighlightedMessage && highlightPointsMessages && !msg.isSystem
   const containerClassName = [
@@ -78,7 +85,7 @@ export const ChatMessage: FC<ChatMessageProps> = ({
       <span className={CHAT_MESSAGE_STYLES.META}>
         <span className={CHAT_MESSAGE_STYLES.TIMESTAMP}>{msg.timestamp}</span>
         {msg.isDeleted && <LuCircleAlert className={CHAT_MESSAGE_STYLES.DELETED_ICON} />}
-        {CHAT_MESSAGE_ROLES.filter(item => msg.user[item.key]).map(item => (
+        {localizedRoles.filter(item => msg.user[item.key]).map(item => (
           <ChatRoleBadge key={item.key} role={item} />
         ))}
       </span>

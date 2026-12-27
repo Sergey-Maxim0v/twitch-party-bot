@@ -2,9 +2,9 @@ import {
   TWITCH_AUTH_BASE_URL,
   TWITCH_AUTH_REDIRECT_URI,
   TWITCH_AUTH_SCOPES,
-  TWITCH_AUTH_UI_MESSAGES,
   TWITCH_CLIENT_ID,
 } from '../../../constants/auth.constants.ts'
+import { getMessages } from '../../../features/locale/store/localeStore.ts'
 import { generateRandomState } from './generateRandomState.ts'
 
 export interface TwitchAuthRequest {
@@ -21,7 +21,7 @@ export interface TwitchAuthRequest {
  */
 export const buildTwitchAuthUrl = (state: string): string => {
   if (!TWITCH_CLIENT_ID || TWITCH_CLIENT_ID === 'undefined') {
-    throw new Error(TWITCH_AUTH_UI_MESSAGES.CLIENT_ID_MISSING)
+    throw new Error(getMessages().auth.errors.clientIdMissing)
   }
 
   const scopesString = `${TWITCH_AUTH_SCOPES.READ_CHAT} ${TWITCH_AUTH_SCOPES.WRITE_CHAT}`

@@ -1,4 +1,5 @@
-import { WEB_STORAGE_ERRORS, WEB_STORAGE_PROBE } from '../../constants/storage.constants.ts'
+import { WEB_STORAGE_PROBE } from '../../constants/storage.constants.ts'
+import { getMessages } from '../../features/locale/store/localeStore.ts'
 
 export type WebStorageKind = 'localStorage' | 'sessionStorage'
 
@@ -39,7 +40,8 @@ const reportError = (message: string, kind: WebStorageKind, key: string | null, 
   if (reportedErrors.has(errorId)) return
 
   reportedErrors.add(errorId)
-  console.error(`${message}${key ? ` по ключу "${key}"` : ''} (${kind}):`, error)
+  const { forKey } = getMessages().storage.errors
+  console.error(`${message}${key ? forKey(key) : ''} (${kind}):`, error)
 }
 
 /**
@@ -63,7 +65,7 @@ const getStorage = (kind: WebStorageKind): Storage | null => {
   try {
     return window[kind]
   } catch (error) {
-    reportError(WEB_STORAGE_ERRORS.ACCESS, kind, null, error)
+    reportError(getMessages().storage.errors.access, kind, null, error)
     markUnavailable(kind)
     return null
   }
@@ -84,7 +86,7 @@ export const readWebStorage = (kind: WebStorageKind, key: string): WebStorageRea
   try {
     return { value: storage.getItem(key), isAvailable: true }
   } catch (error) {
-    reportError(WEB_STORAGE_ERRORS.READ, kind, key, error)
+    reportError(getMessages().storage.errors.read, kind, key, error)
     markUnavailable(kind)
 
     return { value: null, isAvailable: false }
@@ -109,7 +111,7 @@ export const writeWebStorage = (kind: WebStorageKind, key: string, value: string
 
     return true
   } catch (error) {
-    reportError(WEB_STORAGE_ERRORS.WRITE, kind, key, error)
+    reportError(getMessages().storage.errors.write, kind, key, error)
 
     if (!isQuotaError(error)) {
       markUnavailable(kind)
@@ -136,7 +138,7 @@ export const removeWebStorage = (kind: WebStorageKind, key: string): boolean => 
 
     return true
   } catch (error) {
-    reportError(WEB_STORAGE_ERRORS.REMOVE, kind, key, error)
+    reportError(getMessages().storage.errors.remove, kind, key, error)
     markUnavailable(kind)
 
     return false
@@ -168,7 +170,7 @@ export const isWebStorageAvailable = (kind: WebStorageKind): boolean => {
 
     return isAvailable
   } catch (error) {
-    reportError(WEB_STORAGE_ERRORS.ACCESS, kind, probeKey, error)
+    reportError(getMessages().storage.errors.access, kind, probeKey, error)
     markUnavailable(kind)
 
     return false

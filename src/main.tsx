@@ -4,14 +4,14 @@ import './index.css'
 import { App } from './App.tsx'
 import { ErrorBoundary } from './components/error-boundary/components/ErrorBoundary.tsx'
 import { FrameBlockedScreen } from './components/FrameBlockedScreen.tsx'
-import { ERROR_SOURCES } from './constants/error.constants.ts'
 import { clearLegacyAuthSession } from './features/auth/utils/clearLegacyAuthSession.ts'
+import { getMessages } from './features/locale/store/localeStore.ts'
 import { registerPwaSW } from './pwa/registerSW.ts'
 import { installGlobalErrorHandlers, reportError } from './utils/errorReporter.ts'
 import { isFramed } from './utils/isFramed.ts'
 
 const root = createRoot(document.getElementById('root')!, {
-  onUncaughtError: error => reportError(error, ERROR_SOURCES.REACT),
+  onUncaughtError: error => reportError(error, getMessages().error.sources.react),
 })
 
 if (isFramed()) {
@@ -24,7 +24,7 @@ if (isFramed()) {
 
   root.render(
     <StrictMode>
-      <ErrorBoundary label={ERROR_SOURCES.APP}>
+      <ErrorBoundary>
         <App />
       </ErrorBoundary>
     </StrictMode>,

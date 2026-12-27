@@ -1,6 +1,7 @@
 import { type FC } from 'react'
 import { LuArrowRightFromLine, LuArrowUpFromLine } from 'react-icons/lu'
 import { PANEL_DIRECTIONS, type PanelDirection } from './types'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 
 interface PanelToggleProps {
   /** Развернута ли панель. */
@@ -25,6 +26,7 @@ export const PanelToggle: FC<PanelToggleProps> = ({
   className = '',
   direction = PANEL_DIRECTIONS.HORIZONTAL,
 }) => {
+  const { messages } = useLocale()
   const isHorizontal = direction === PANEL_DIRECTIONS.HORIZONTAL
   const Icon = isHorizontal ? LuArrowRightFromLine : LuArrowUpFromLine
   const iconClasses = isHorizontal
@@ -35,7 +37,7 @@ export const PanelToggle: FC<PanelToggleProps> = ({
     <button
       className={`btn btn-sm btn-ghost btn-square transition-colors ${className}`}
       onClick={onOpen}
-      title={isOpen ? `Скрыть ${title.toLowerCase()}` : `Открыть ${title.toLowerCase()}`}
+      title={isOpen ? messages.panel.hide(title) : messages.panel.show(title)}
       type="button"
     >
       <Icon

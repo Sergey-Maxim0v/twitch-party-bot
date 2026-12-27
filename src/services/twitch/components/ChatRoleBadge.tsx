@@ -1,12 +1,12 @@
 import { type FC } from 'react'
 import {
   CHAT_MESSAGE_STYLES,
-  type ChatMessageRole,
+  type LocalizedChatMessageRole,
 } from '../../../constants/chat-message.constants.ts'
 
 interface ChatRoleBadgeProps {
   /** Данные роли для отображения. */
-  role: ChatMessageRole;
+  role: LocalizedChatMessageRole;
 }
 
 /**

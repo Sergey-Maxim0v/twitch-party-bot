@@ -1,4 +1,5 @@
-import { QUEUE_LIST_SEPARATOR, QUEUE_SESSION_LOG_MESSAGES } from '../../../constants/queue.constants.ts'
+import { QUEUE_LIST_SEPARATOR } from '../../../constants/queue.constants.ts'
+import type { Messages } from '../../locale/locales/index.ts'
 import { fitChatMessage } from '../../../services/twitch/utils/fitChatMessage.ts'
 import { formatHiddenMembersCount } from './formatHiddenMembersCount.ts'
 import { formatMember } from './formatMember.ts'
@@ -10,13 +11,15 @@ interface FormatFinishedQueueMessageArgs extends Pick<QueueSettings, 'marks'> {
   nicknames: string[];
   /** Префикс автоматических сообщений. */
   prefix?: string;
+  /** Переводы сообщений бота для текущего языка интерфейса. */
+  messages: Messages['queue']['chatMessages'];
 }
 
 /**
  * Формирует сообщение о завершении сессии со списком игроков.
  */
-export const formatFinishedQueueMessage = ({ nicknames, marks, prefix }: FormatFinishedQueueMessageArgs): string => {
-  const head = formatPrefixedMessage(QUEUE_SESSION_LOG_MESSAGES.FINISHED_CHAT_HEADER, prefix)
+export const formatFinishedQueueMessage = ({ nicknames, marks, prefix, messages }: FormatFinishedQueueMessageArgs): string => {
+  const head = formatPrefixedMessage(messages.notifications.finishedQueueHeader, prefix)
 
   if (nicknames.length === 0) return head
 

@@ -2,6 +2,7 @@ import { type FC } from 'react'
 import { LuTwitch } from 'react-icons/lu'
 import { ThemeToggle } from './ThemeToggle.tsx'
 import { AnimatedBackgroundToggle } from '../../../features/animated-background/components/AnimatedBackgroundToggle.tsx'
+import { LocaleToggle } from '../../../features/locale/components/LocaleToggle.tsx'
 import { ActiveProfileInfo } from './ActiveProfileInfo.tsx'
 import { ConnectionStatusPanel } from './ConnectionStatusPanel.tsx'
 import { useAuth } from '../../../features/auth/hooks/useAuth.ts'
@@ -11,12 +12,14 @@ import { LogoutToggle } from '../../../features/auth/components/LogoutToggle.tsx
 import { Version } from './Version.tsx'
 import { InstallToggle } from '../../../features/pwa/components/InstallToggle.tsx'
 import { PWA_INSTALL_VARIANTS } from '../../../constants/pwa.constants.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 
 /**
  * Шапка приложения: логотип, состояние подключения, профиль и меню аккаунта.
  */
 export const Header: FC = () => {
   const { session, isAuthenticated, isLoading } = useAuth()
+  const { messages } = useLocale()
   const hasAccount = isAuthenticated && !!session
 
   return (
@@ -33,7 +36,7 @@ export const Header: FC = () => {
 
       <div className="flex items-center gap-4">
         {isLoading ? (
-          <button aria-label="Загрузка" className="btn btn-ghost btn-sm disabled">
+          <button aria-label={messages.header.loading} className="btn btn-ghost btn-sm disabled">
             <span className="loading loading-spinner loading-xs"></span>
           </button>
         ) : (
@@ -62,6 +65,10 @@ export const Header: FC = () => {
                     <ChannelSelectToggle />
                   </li>
                 )}
+
+                <li className="p-0">
+                  <LocaleToggle />
+                </li>
 
                 <li className="p-0">
                   <ThemeToggle />

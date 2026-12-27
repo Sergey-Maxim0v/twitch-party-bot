@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
 import { APP_LOG_TWITCH_ACTOR } from '../../../constants/app-logs.constants.ts'
-import { TWITCH_CHAT_ACCESS_LOG_MESSAGES, TWITCH_IRC_COMMANDS, TWITCH_IRC_TAGS, TWITCH_MILLISECONDS_IN_SECOND } from '../../../constants/twitch.constants.ts'
+import { TWITCH_IRC_COMMANDS, TWITCH_IRC_TAGS, TWITCH_MILLISECONDS_IN_SECOND } from '../../../constants/twitch.constants.ts'
+import type { Messages } from '../../../features/locale/locales/index.ts'
 import { APP_LOG_SOURCES, APP_LOG_STATUSES, type AppLogItem } from '../../../features/app-logs/types.ts'
 import { TWITCH_CHAT_ACCESS_STATUSES } from '../../socket/types.ts'
 import type { ChatAccessFacts, ParsedIrcMessage, PendingChatMessage } from '../types.ts'
@@ -40,6 +41,9 @@ interface ChatAccessContext {
 
   /** Записывает событие в журнал приложения. */
   pushStatusLog: PushStatusLog;
+
+  /** Локализованные сообщения Twitch. */
+  messages: Messages['twitchChat'];
 }
 
 interface UpdateChatAccessProps {
@@ -50,6 +54,7 @@ interface UpdateChatAccessProps {
   clearChatTimeout: () => void;
   startChatTimeout: (durationMs: number, onExpire: () => void) => void;
   syncStatus: () => void;
+  messages: Messages['twitchChat'];
   pushLog: (log: {
     message: AppLogItem['message'];
     status?: AppLogItem['status'];
@@ -66,6 +71,7 @@ const logRoomStateRestrictions = (
   tags: Record<string, string>,
   restrictions: RoomStateRestrictions,
   pushStatusLog: PushStatusLog,
+  messages: Messages['twitchChat']['accessLogs'],
 ): void => {
   if (!isRoomStateInitialization(tags)) {
     for (const tag of ROOM_STATE_LOG_PRIORITY) {
@@ -86,7 +92,7 @@ const logRoomStateRestrictions = (
 
   if (activeRestrictions.length === 0) return
 
-  pushStatusLog(TWITCH_CHAT_ACCESS_LOG_MESSAGES.ACTIVE_RESTRICTIONS(activeRestrictions))
+  pushStatusLog(messages.activeRestrictions(activeRestrictions))
 }
 
 /**
@@ -98,7 +104,12 @@ const handleRoomState = (
 ): void => {
   const tags = message.tags || {}
 
-  logRoomStateRestrictions(tags, parseRoomStateRestrictions(tags), context.pushStatusLog)
+  logRoomStateRestrictions(
+    tags,
+    parseRoomStateRestrictions(tags, context.messages.roomState),
+    context.pushStatusLog,
+    context.messages.accessLogs,
+  )
 
   context.facts.roomTags = { ...context.facts.roomTags, ...tags }
   context.facts.isSendBlocked = false
@@ -158,7 +169,7 @@ const handleNotice = (
   context: ChatAccessContext,
 ): void => {
   const msgId = message.tags?.[TWITCH_IRC_TAGS.MSG_ID]
-  const sendError = getChatSendError(msgId)
+  const sendError = getChatSendError(msgId, context.messages.sendErrors)
 
   if (sendError) {
     handleSendErrorNotice(sendError, context)
@@ -166,7 +177,7 @@ const handleNotice = (
   }
 
   if (isUnknownChatSendError(msgId)) {
-    const unknownErrorMessage = TWITCH_CHAT_ACCESS_LOG_MESSAGES.UNKNOWN_SEND_ERROR(msgId)
+    const unknownErrorMessage = context.messages.accessLogs.unknownSendError(msgId)
 
     context.pushStatusLog(unknownErrorMessage)
     rejectPendingMessages(context.pendingMessagesRef, unknownErrorMessage, false)
@@ -174,7 +185,7 @@ const handleNotice = (
   }
 
   if (isTwitchAuthFailureNotice(message)) {
-    rejectPendingMessages(context.pendingMessagesRef, TWITCH_CHAT_ACCESS_LOG_MESSAGES.AUTH_FAILED, true)
+    rejectPendingMessages(context.pendingMessagesRef, context.messages.accessLogs.authFailed, true)
   }
 }
 
@@ -192,7 +203,7 @@ const armTimeoutTimer = (
     context.facts.isTimeoutActive = false
 
     if (!checkIsRoomRestricted(context.facts.roomTags)) {
-      context.pushStatusLog(TWITCH_CHAT_ACCESS_LOG_MESSAGES.TIMEOUT_EXPIRED)
+      context.pushStatusLog(context.messages.accessLogs.timeoutExpired)
     }
 
     context.syncStatus()
@@ -217,14 +228,14 @@ const handleClearChat = (
 
   if (!isTimeoutBan) {
     const reason = durationStr === ''
-      ? TWITCH_CHAT_ACCESS_LOG_MESSAGES.BAN_PERMANENT
-      : TWITCH_CHAT_ACCESS_LOG_MESSAGES.BAN_INVALID_TIMEOUT
+      ? context.messages.accessLogs.permanentBan
+      : context.messages.accessLogs.invalidTimeout
 
     applyBan(context, reason)
     return
   }
 
-  const reason = TWITCH_CHAT_ACCESS_LOG_MESSAGES.TIMEOUT(durationStr)
+  const reason = context.messages.accessLogs.timeout(durationStr)
 
   context.pushStatusLog(reason)
   context.facts.isSendBlocked = false
@@ -247,7 +258,7 @@ const handleUserState = (
   context.facts.isSendBlocked = false
   context.clearChatTimeout()
 
-  if (wasTimeoutActive) context.pushStatusLog(TWITCH_CHAT_ACCESS_LOG_MESSAGES.RESTRICTION_REMOVED)
+  if (wasTimeoutActive) context.pushStatusLog(context.messages.accessLogs.restrictionRemoved)
 
   context.syncStatus()
 }
@@ -263,6 +274,7 @@ export const updateChatAccess = ({
   clearChatTimeout,
   startChatTimeout,
   syncStatus,
+  messages,
   pushLog,
 }: UpdateChatAccessProps): void => {
   const context: ChatAccessContext = {
@@ -271,6 +283,7 @@ export const updateChatAccess = ({
     clearChatTimeout,
     startChatTimeout,
     syncStatus,
+    messages,
     pushStatusLog: (logMessage: string) => {
       pushLog({
         message: logMessage,

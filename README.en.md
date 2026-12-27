@@ -41,6 +41,7 @@
 * **Manual mode without sign-in:** queue, settings, and logs are available without Twitch authorization; reading and sending chat requires signing in and selecting a channel. If the session expires, you can sign in again or dismiss the modal and continue in manual mode.
 * **Built-in Twitch chat:** message history, role highlighting, colored nicknames, Twitch emotes, system notifications, and deleted-message display.
 * **Optional animated background:** toggle it from the profile menu; the preference is saved and adapts to the selected theme.
+* **Fully localized interface (RU / EN):** switch languages from the profile menu; the initial language is detected from browser settings, and your choice is saved between sessions.
 * **Logs panel:** network events, app state, queue changes, and chat command attempts (including refusals).
 * **Queue management:** active roster, waiting list, history, and drag-and-drop player reordering.
 * **Three UI themes:** Nord, Dim, and System.
@@ -81,6 +82,8 @@ When a new PWA version is detected, the app shows a notice; the update is applie
 * **Stable connection:** heartbeat timers run in a Web Worker so the browser does not throttle them in an inactive tab, and a half-open connection is detected and recreated automatically.
 * **Twitch OAuth sign-in:** sign-in redirects the current app context to Twitch. OAuth session data is stored in `sessionStorage` for the current browser tab or installed PWA window.
 * **Modular codebase:** the logic is split into independent parts (auth, queue, notifications, settings), with infrastructure services (sockets, Twitch IRC) kept separate.
+* **Faster interface startup:** the English locale and primary workspace panels load as separate modules when needed, keeping the initial production chunk smaller and avoiding the chunk-size build warning.
+* **PWA build compatibility:** the service worker and manifest include the app's lazy static modules in precache and clean outdated versions during updates.
 * **Recovery from failures:** if something breaks, a recovery screen with a reload button is shown instead of a blank page, and a failing panel does not take the other panels down.
 
 ---
@@ -150,7 +153,8 @@ npm run preview
 │   ├── features/                # Isolated business logic modules
 │   │   ├── app-logs/            # Components for logging network events, app state, and queue changes
 │   │   ├── auth/                # OAuth authentication module and streamer context
-│   │   ├── chanel-info/         # Streamer channel information
+│   │   ├── channel-info/        # Streamer channel information
+│   │   ├── locale/              # RU and EN interface languages
 │   │   ├── queue/               # Queue state management and player lists
 │   │   ├── queue-notification/  # Dispatcher for sending trigger notifications to chat
 │   │   ├── queue-settings/      # QueueSettings configuration interface

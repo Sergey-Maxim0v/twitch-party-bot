@@ -5,7 +5,7 @@ import { SettingsCheckbox } from './SettingsCheckbox.tsx'
 import { useQueue } from '../../queue/hooks/useQueue.ts'
 import { APP_LOG_SOURCES } from '../../app-logs/types.ts'
 import { useActorUsername } from '../../auth/hooks/useActorUsername.ts'
-import { QUEUE_SETTING_LABELS, QUEUE_SETTING_VALUE_LABELS } from '../../../constants/queue.constants.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 import type { SettingsSectionProps } from '../types.ts'
 import { SettingsSection } from './SettingsSection.tsx'
 
@@ -14,6 +14,8 @@ import { SettingsSection } from './SettingsSection.tsx'
  */
 export const QueueGeneralSettings: FC<Pick<SettingsSectionProps, 'titleClassName'>> = ({ titleClassName }) => {
   const { settings, updateSettings } = useQueueSettings()
+  const { messages } = useLocale()
+  const settingLabels = messages.queue.settings.labels.settings
   const { balanceQueues } = useQueue()
   const actorUsername = useActorUsername('')
 
@@ -36,10 +38,10 @@ export const QueueGeneralSettings: FC<Pick<SettingsSectionProps, 'titleClassName
   }, [actorUsername, balanceQueues, updateSettings])
 
   return (
-    <SettingsSection title="Основные настройки" titleClassName={titleClassName}>
+    <SettingsSection title={messages.queue.settings.sections.general} titleClassName={titleClassName}>
 
       <SettingsNumberInput
-        label={ `${QUEUE_SETTING_LABELS.maxQueueSize} (0 - ${QUEUE_SETTING_VALUE_LABELS.UNLIMITED})`}
+        label={ `${settingLabels.maxQueueSize} (0 - ${messages.queue.settings.value.unlimited})`}
         max={99}
         min={0}
         onChange={handleChangeQueueLimit}
@@ -48,7 +50,7 @@ export const QueueGeneralSettings: FC<Pick<SettingsSectionProps, 'titleClassName
 
       <SettingsCheckbox
         checked={settings.allowPreJoin}
-        label={QUEUE_SETTING_LABELS.allowPreJoin}
+        label={settingLabels.allowPreJoin}
         onChange={checked => {
           updateSettings({ allowPreJoin: checked })
 
@@ -61,18 +63,18 @@ export const QueueGeneralSettings: FC<Pick<SettingsSectionProps, 'titleClassName
       <SettingsCheckbox
         checked={settings.allowMultipleEntries}
         disabled={!settings.allowPreJoin}
-        label={QUEUE_SETTING_LABELS.allowMultipleEntries}
+        label={settingLabels.allowMultipleEntries}
         onChange={checked => { updateSettings({ allowMultipleEntries: checked }) }}
       />
 
       <SettingsCheckbox
         checked={settings.moveOnSizeChange}
-        label={QUEUE_SETTING_LABELS.moveOnSizeChange}
+        label={settingLabels.moveOnSizeChange}
         onChange={handleChangeMoveOnSizeChange}
       />
 
       <SettingsNumberInput
-        label={QUEUE_SETTING_LABELS.gamesPlayedCooldown}
+        label={settingLabels.gamesPlayedCooldown}
         max={99}
         min={0}
         onChange={val => { updateSettings({ gamesPlayedCooldown: Number(val) || 0 }) }}
@@ -80,7 +82,7 @@ export const QueueGeneralSettings: FC<Pick<SettingsSectionProps, 'titleClassName
       />
 
       <SettingsNumberInput
-        label={QUEUE_SETTING_LABELS.sessionHistoryCooldown}
+        label={settingLabels.sessionHistoryCooldown}
         max={1440}
         min={0}
         onChange={val => { updateSettings({ sessionHistoryCooldown: Number(val) || 0 }) }}
@@ -88,7 +90,7 @@ export const QueueGeneralSettings: FC<Pick<SettingsSectionProps, 'titleClassName
       />
 
       <SettingsNumberInput
-        label={QUEUE_SETTING_LABELS.maxGamesPerUser}
+        label={settingLabels.maxGamesPerUser}
         max={99}
         min={0}
         onChange={val => { updateSettings({ maxGamesPerUser: Number(val) || 0 }) }}
@@ -98,13 +100,13 @@ export const QueueGeneralSettings: FC<Pick<SettingsSectionProps, 'titleClassName
       <SettingsCheckbox
         checked={settings.prioritizeSubscribers || false}
         disabled={settings.subscribersOnly}
-        label={QUEUE_SETTING_LABELS.prioritizeSubscribers}
+        label={settingLabels.prioritizeSubscribers}
         onChange={checked => { updateSettings({ prioritizeSubscribers: checked }) }}
       />
 
       <SettingsCheckbox
         checked={settings.subscribersOnly || false}
-        label={QUEUE_SETTING_LABELS.subscribersOnly}
+        label={settingLabels.subscribersOnly}
         onChange={checked => { updateSettings({ subscribersOnly: checked }) }}
       />
     </SettingsSection>

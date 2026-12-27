@@ -3,13 +3,8 @@ import { useQueueSettings } from '../hooks/useQueueSettings.ts'
 import { SettingsCheckbox } from './SettingsCheckbox.tsx'
 import { SettingsNumberInput } from './SettingsNumberInput.tsx'
 import { SettingsTextInput } from './SettingsTextInput.tsx'
-import {
-  QUEUE_MESSAGE_PREFIX_LABEL,
-  QUEUE_MESSAGE_PREFIX_MAX_LENGTH,
-  QUEUE_NOTIFICATION_LABELS,
-  QUEUE_PREFIX_CONFLICT_MESSAGES,
-  QUEUE_SETTING_LABELS,
-} from '../../../constants/queue.constants.ts'
+import { QUEUE_MESSAGE_PREFIX_MAX_LENGTH } from '../../../constants/queue.constants.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 import { getPrefixCommandConflict } from '../utils/getPrefixCommandConflict.ts'
 import type { SettingsSectionProps } from '../types.ts'
 import { Marks } from './Marks.tsx'
@@ -20,13 +15,16 @@ import { SettingsSection } from './SettingsSection.tsx'
  */
 export const QueueMessageSection: FC<Pick<SettingsSectionProps, 'titleClassName'>> = ({ titleClassName = '' }) => {
   const { settings, updateSettings } = useQueueSettings()
+  const { messages } = useLocale()
+  const notificationLabels = messages.queue.settings.labels.notifications
+  const settingLabels = messages.queue.settings.labels.settings
   const notificationsDisabled = !settings.chatNotificationPermissions.allowSending
   const commandNames = Object.values(settings.commands).map(command => command.name)
 
   const validatePrefix = (value: string): string | null => {
     const conflict = getPrefixCommandConflict(value, commandNames)
 
-    return conflict ? QUEUE_PREFIX_CONFLICT_MESSAGES.PREFIX(conflict) : null
+    return conflict ? messages.queue.settings.command.prefixConflict(conflict) : null
   }
 
   const handlePermissionsChange = (key: keyof typeof settings.chatNotificationPermissions, val: boolean) => {
@@ -39,19 +37,19 @@ export const QueueMessageSection: FC<Pick<SettingsSectionProps, 'titleClassName'
   }
 
   return (
-    <SettingsSection title="Разрешения боту на отправку сообщений" titleClassName={titleClassName}>
+    <SettingsSection title={messages.queue.settings.sections.messages} titleClassName={titleClassName}>
 
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.allowSending}
-        label={QUEUE_NOTIFICATION_LABELS.allowSending}
+        label={notificationLabels.allowSending}
         onChange={checked => handlePermissionsChange('allowSending', checked)}
       />
 
       <SettingsTextInput
-        label={QUEUE_MESSAGE_PREFIX_LABEL}
+        label={messages.queue.settings.messagePrefix.label}
         max={QUEUE_MESSAGE_PREFIX_MAX_LENGTH}
         onChange={val => { updateSettings({ messagePrefix: val }) }}
-        placeholder="Префикс "
+        placeholder={messages.queue.settings.messagePrefix.placeholder}
         validate={validatePrefix}
         value={settings.messagePrefix}
       />
@@ -61,41 +59,41 @@ export const QueueMessageSection: FC<Pick<SettingsSectionProps, 'titleClassName'
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.onQueueOpen}
         disabled={notificationsDisabled}
-        label={QUEUE_NOTIFICATION_LABELS.onQueueOpen}
+        label={notificationLabels.onQueueOpen}
         onChange={checked => handlePermissionsChange('onQueueOpen', checked)}
       />
 
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.onQueueFull}
         disabled={notificationsDisabled}
-        label={QUEUE_NOTIFICATION_LABELS.onQueueFull}
+        label={notificationLabels.onQueueFull}
         onChange={checked => handlePermissionsChange('onQueueFull', checked)}
       />
 
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.onQueueClose}
         disabled={notificationsDisabled}
-        label={QUEUE_NOTIFICATION_LABELS.onQueueClose}
+        label={notificationLabels.onQueueClose}
         onChange={checked => handlePermissionsChange('onQueueClose', checked)}
       />
 
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.onClearActive}
         disabled={notificationsDisabled}
-        label={QUEUE_NOTIFICATION_LABELS.onClearActive}
+        label={notificationLabels.onClearActive}
         onChange={checked => handlePermissionsChange('onClearActive', checked)}
       />
 
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.onClearWaiting}
         disabled={notificationsDisabled}
-        label={QUEUE_NOTIFICATION_LABELS.onClearWaiting}
+        label={notificationLabels.onClearWaiting}
         onChange={checked => handlePermissionsChange('onClearWaiting', checked)}
       />
 
       <SettingsNumberInput
         disabled={notificationsDisabled}
-        label={QUEUE_SETTING_LABELS.botMessageCooldown}
+        label={settingLabels.botMessageCooldown}
         max={99}
         min={1}
         onChange={val => { updateSettings({ botMessageCooldown: Number(val) }) }}
@@ -105,21 +103,21 @@ export const QueueMessageSection: FC<Pick<SettingsSectionProps, 'titleClassName'
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.onMemberAdd}
         disabled={notificationsDisabled}
-        label={QUEUE_NOTIFICATION_LABELS.onMemberAdd}
+        label={notificationLabels.onMemberAdd}
         onChange={checked => handlePermissionsChange('onMemberAdd', checked)}
       />
 
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.onMemberRemove}
         disabled={notificationsDisabled}
-        label={QUEUE_NOTIFICATION_LABELS.onMemberRemove}
+        label={notificationLabels.onMemberRemove}
         onChange={checked => handlePermissionsChange('onMemberRemove', checked)}
       />
 
       <SettingsCheckbox
         checked={settings.chatNotificationPermissions.onMemberMove}
         disabled={notificationsDisabled}
-        label={QUEUE_NOTIFICATION_LABELS.onMemberMove}
+        label={notificationLabels.onMemberMove}
         onChange={checked => handlePermissionsChange('onMemberMove', checked)}
       />
     </SettingsSection>

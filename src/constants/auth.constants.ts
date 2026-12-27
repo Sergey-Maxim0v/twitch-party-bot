@@ -53,69 +53,6 @@ export const TWITCH_AUTH_URL_PARAMS = {
 } as const
 
 /**
- * Тексты ошибок и сообщений авторизации.
- */
-export const TWITCH_AUTH_UI_MESSAGES = {
-  CSRF_FAILED: 'Ошибка безопасности (CSRF): верификация контекста не пройдена.',
-  DENIED: 'Авторизация отклонена Twitch:',
-  AUTH_CANCELLED: 'Авторизация отменена: ответ Twitch не получен.',
-  URL_BUILD_FAILED: 'Ошибка при формировании URL авторизации.',
-  CLIENT_ID_MISSING: 'Twitch Client ID не найден в конфигурации приложения. Проверьте настройки CI/CD.',
-  INIT_FAILED: 'Не удалось обработать ответ Twitch. Попробуйте войти снова.',
-  UNKNOWN_AUTH: 'Неизвестная ошибка при авторизации.',
-  AUTH_STATE_UNAVAILABLE: 'Браузер блокирует хранилище, поэтому не удалось проверить состояние авторизации. Разрешите хранение данных сайта и попробуйте снова.',
-  AUTH_STATE_EXPIRED: 'Время ожидания авторизации истекло. Попробуйте войти снова.',
-  STORAGE_PERSISTENCE_UNAVAILABLE: 'Браузер ограничивает хранилище: часть данных и настроек не сохранится после перезагрузки.',
-  UNKNOWN_VALIDATION: 'Неизвестная ошибка валидации токена.',
-  VALIDATION_UNAVAILABLE: 'Не удалось проверить токен: Twitch недоступен. Проверьте соединение и попробуйте снова.',
-  VALIDATION_FAILED: 'Не удалось подтвердить валидность токена через Twitch API.',
-  SESSION_NOT_FOUND: 'Сессия не найдена.',
-  SESSION_EXPIRED: 'Сессия Twitch истекла или была отозвана. Войдите снова — канал и настройки сохранены.',
-}
-
-/**
- * Тексты модального окна авторизации.
- */
-export const TWITCH_AUTH_MODAL_UI_MESSAGES = {
-  VALIDATING_TITLE: 'Проверка токена',
-  VALIDATING_DESCRIPTION: 'Верифицируем вашу сессию через официальный API Twitch...',
-  SUCCESS_TITLE: 'Успешный вход!',
-  SUCCESS_DESCRIPTION: 'Добро пожаловать. Окно закроется автоматически.',
-  ERROR_TITLE: 'Ошибка входа',
-  RETRY: 'Повторить',
-  CLOSE: 'Закрыть',
-} as const
-
-/**
- * Тексты модального окна подтверждения выхода из аккаунта.
- */
-export const TWITCH_LOGOUT_UI_MESSAGES = {
-  TITLE: 'Выйти из аккаунта?',
-  DESCRIPTION: 'Бот отключится от канала. Выбранный канал и настройки сохранятся.',
-  CONFIRM: 'Выйти',
-  CANCEL: 'Отмена',
-} as const
-
-/**
- * Тексты модального окна об истечении или отзыве сессии Twitch.
- */
-export const TWITCH_SESSION_EXPIRED_MODAL_UI_MESSAGES = {
-  TITLE: 'Сессия Twitch истекла',
-  LOGIN: 'Войти',
-  MANUAL_MODE: 'В ручном режиме',
-} as const
-
-/**
- * Тексты ручного режима при отсутствии выбранного канала.
- */
-export const TWITCH_MANUAL_MODE_UI_MESSAGES = {
-  SELECT_CHANNEL: 'Выбрать канал',
-  CHANNEL_NOT_SELECTED: 'не выбран',
-  ACCOUNT_NOT_AUTHENTICATED: 'не авторизован',
-  CHANNEL_MODAL_HINT: 'Можно закрыть это окно и поработать в ручном режиме — канал можно выбрать позже.',
-} as const
-
-/**
  * Статусы проверки OAuth-токена.
  */
 export const TWITCH_TOKEN_VALIDATION_STATUSES = {
@@ -133,15 +70,6 @@ export const TWITCH_UNAUTHORIZED_STATUS = 401
  * HTTP-статусы, при которых Twitch отклоняет переданный токен.
  */
 export const TWITCH_TOKEN_REJECTED_STATUSES: readonly number[] = [400, TWITCH_UNAUTHORIZED_STATUS]
-
-/**
- * Тексты ошибок сессии и инициализации авторизации.
- */
-export const TWITCH_SESSION_ERRORS = {
-  CORRUPTED: 'Повреждённая сессия Twitch удалена из хранилища.',
-  INIT_FAILED: 'Не удалось инициализировать авторизацию Twitch:',
-  REDIRECT_CLEANUP_FAILED: 'Не удалось очистить OAuth-параметры из адресной строки:',
-} as const
 
 /**
  * Хранилище, в котором лежит попытка входа.
@@ -195,23 +123,4 @@ export const TWITCH_CHANNEL_PROFILE_STATUSES = {
   NOT_FOUND: 'not_found',
   UNAVAILABLE: 'unavailable',
   UNAUTHORIZED: 'unauthorized',
-} as const
-
-/**
- * Тексты ошибок валидации имени Twitch-канала.
- */
-export const TWITCH_CHANNEL_ERRORS = {
-  EMPTY: 'Имя канала не может быть пустым.',
-  INVALID: 'Некорректное имя канала Twitch.',
-  NOT_FOUND: 'Канал не найден на Twitch.',
-  STORED_INVALID: 'Выбранный канал недействителен. Выберите канал заново.',
-  UNAVAILABLE: 'Не удалось проверить канал: Twitch недоступен. Проверьте соединение и попробуйте снова.',
-} as const
-
-/**
- * Сообщения журнала при получении профиля канала.
- */
-export const TWITCH_CHANNEL_PROFILE_LOG_MESSAGES = {
-  HTTP_ERROR: (status: number): string => `Ошибка получения профиля канала Twitch: HTTP ${status}`,
-  NETWORK_ERROR: 'Ошибка сети при получении профиля канала:',
 } as const

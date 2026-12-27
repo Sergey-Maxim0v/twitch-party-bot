@@ -9,7 +9,8 @@ import {
   SETTINGS_INPUT_ERROR_CLASS,
   SETTINGS_VALIDATION_ERROR_CLASS,
 } from '../../../constants/ui.constants.ts'
-import { QUEUE_MARK_MAX_LENGTH, QUEUE_MARK_VALIDATION_MESSAGES } from '../../../constants/queue.constants.ts'
+import { QUEUE_MARK_MAX_LENGTH } from '../../../constants/queue.constants.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 import type { QueueMarkKey } from '../types.ts'
 
 const INPUT_CLASS = `input input-bordered input-sm h-9 w-full min-w-0
@@ -24,9 +25,10 @@ interface MarkInputProps {
 
 /** Компактное поле ввода маркера статуса участника. */
 export const MarkInput: FC<MarkInputProps> = ({ label, markKey, onChange, value }) => {
+  const { messages } = useLocale()
   const [inputValue, setInputValue] = useSyncedInput(value, String)
   const validationError = [...inputValue].length > QUEUE_MARK_MAX_LENGTH
-    ? QUEUE_MARK_VALIDATION_MESSAGES.LENGTH
+    ? messages.queue.settings.validation.markLength(QUEUE_MARK_MAX_LENGTH)
     : null
 
   const commitValue = (stringValue: string) => {

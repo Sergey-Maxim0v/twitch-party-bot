@@ -8,9 +8,9 @@ import { updateChatAccess } from '../utils/updateChatAccess.ts'
 import { createMessageEmitter, type MessageCallback } from '../utils/createMessageEmitter.ts'
 import { useTwitchSubscription } from './useTwitchSubscription.ts'
 import { useAuth } from '../../../features/auth/hooks/useAuth.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 import { useTwitchHeartbeat } from './useTwitchHeartbeat.ts'
 import {
-  CHAT_SEND_FAIL_REASONS,
   TWITCH_CHAT_FALLBACK_LOGIN,
   TWITCH_IRC_COMMANDS,
 } from '../../../constants/twitch.constants.ts'
@@ -30,6 +30,7 @@ import { APP_LOG_TWITCH_ACTOR } from '../../../constants/app-logs.constants.ts'
 export const useTwitchChatManager = () => {
   const socketContext = useSocketContext()
   const { session, isAuthenticated, hasSelectedChannel } = useAuth()
+  const { messages: localeMessages } = useLocale()
   const { pushLog } = useAppLogs()
   const [commandEmitter] = useState(() => createMessageEmitter())
 
@@ -74,7 +75,7 @@ export const useTwitchChatManager = () => {
       }
 
       pushLog({
-        message: `Не удалось отправить сообщение в чат: ${reason}.`,
+        message: localeMessages.twitchChat.sendFailure.message(reason),
         status: APP_LOG_STATUSES.ERROR,
         source: APP_LOG_SOURCES.APPLICATION,
         actorUsername: APP_LOG_TWITCH_ACTOR,
@@ -88,21 +89,21 @@ export const useTwitchChatManager = () => {
     }
 
     if (!isTwitchActive || !socketContext || !client) {
-      return fail(CHAT_SEND_FAIL_REASONS.NOT_INITIALIZED)
+      return fail(localeMessages.twitchChat.sendFailure.notInitialized)
     }
 
     if (!client.sendMessage(message)) {
-      return fail(CHAT_SEND_FAIL_REASONS.SOCKET_CLOSED)
+      return fail(localeMessages.twitchChat.sendFailure.socketClosed)
     }
 
     registerPendingMessage(message, { ...options, onFailed: handleFailure })
 
     return true
-  }, [isTwitchActive, registerPendingMessage, socketContext, client, pushLog])
+  }, [isTwitchActive, registerPendingMessage, socketContext, client, pushLog, localeMessages.twitchChat])
 
   // Смена канала сбрасывает очередь подтверждения: подтверждения от прежнего канала не придут
   useTwitchChannelChange(client, () => {
-    clearPendingMessages(CHAT_SEND_FAIL_REASONS.CHANNEL_CHANGED)
+    clearPendingMessages(localeMessages.twitchChat.sendFailure.channelChanged)
   })
 
   // Обрыв и переподключение сбрасывают очередь подтверждения: подтверждения от прежнего
@@ -121,13 +122,13 @@ export const useTwitchChatManager = () => {
       if (isConnectionLost) {
         clearChatTimeout()
         resetFacts()
-        clearPendingMessages(CHAT_SEND_FAIL_REASONS.SOCKET_CLOSED)
+        clearPendingMessages(localeMessages.twitchChat.sendFailure.socketClosed)
         return
       }
 
-      clearPendingMessages(CHAT_SEND_FAIL_REASONS.CONNECTION_RESTARTED)
+      clearPendingMessages(localeMessages.twitchChat.sendFailure.connectionRestarted)
     })
-  }, [client, clearChatTimeout, resetFacts, clearPendingMessages])
+  }, [client, clearChatTimeout, resetFacts, clearPendingMessages, localeMessages.twitchChat])
 
   /**
    * Обрабатывает входящее IRC-сообщение.
@@ -145,6 +146,7 @@ export const useTwitchChatManager = () => {
       clearChatTimeout,
       startChatTimeout,
       syncStatus,
+      messages: localeMessages.twitchChat,
       pushLog,
     })
 
@@ -168,6 +170,7 @@ export const useTwitchChatManager = () => {
     clearChatTimeout,
     startChatTimeout,
     syncStatus,
+    localeMessages.twitchChat,
     pushLog,
   ])
 

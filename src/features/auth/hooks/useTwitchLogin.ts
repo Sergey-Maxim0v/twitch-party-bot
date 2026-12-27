@@ -1,9 +1,7 @@
 import { useCallback, useState } from 'react'
 import { type AuthStage, TWITCH_AUTH_STAGES } from '../types'
-import {
-  TWITCH_AUTH_SUCCESS_CLOSE_DELAY_MS,
-  TWITCH_AUTH_UI_MESSAGES,
-} from '../../../constants/auth.constants.ts'
+import { TWITCH_AUTH_SUCCESS_CLOSE_DELAY_MS } from '../../../constants/auth.constants.ts'
+import { getMessages } from '../../locale/store/localeStore.ts'
 import { createTwitchAuthRequest } from '../utils/getTwitchAuthUrl.ts'
 import { getAuthErrorMessage } from '../utils/formatAuthError.ts'
 import { saveAuthAttempt } from '../utils/saveAuthAttempt.ts'
@@ -51,7 +49,7 @@ export const useTwitchLogin = ({ onSuccess, setError }: UseTwitchLoginProps) => 
       setAuthStage(TWITCH_AUTH_STAGES.SUCCESS)
       setTimeout(() => setIsModalOpen(false), TWITCH_AUTH_SUCCESS_CLOSE_DELAY_MS)
     } catch (error) {
-      failAuth(getAuthErrorMessage(error, TWITCH_AUTH_UI_MESSAGES.UNKNOWN_VALIDATION))
+      failAuth(getAuthErrorMessage(error, getMessages().auth.errors.unknownValidation))
     }
   }, [failAuth, onSuccess])
 
@@ -66,14 +64,14 @@ export const useTwitchLogin = ({ onSuccess, setError }: UseTwitchLoginProps) => 
       const { url, state } = createTwitchAuthRequest()
 
       if (!saveAuthAttempt(state)) {
-        failAuth(TWITCH_AUTH_UI_MESSAGES.AUTH_STATE_UNAVAILABLE)
+        failAuth(getMessages().auth.errors.authStateUnavailable)
 
         return
       }
 
       window.location.assign(url)
     } catch (error) {
-      failAuth(getAuthErrorMessage(error, TWITCH_AUTH_UI_MESSAGES.URL_BUILD_FAILED))
+      failAuth(getAuthErrorMessage(error, getMessages().auth.errors.urlBuildFailed))
     }
   }, [failAuth, setError])
 

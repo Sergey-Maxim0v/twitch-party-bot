@@ -27,4 +27,7 @@ export interface ChannelRestriction {
 
   /** Подробное описание ограничения. */
   description: string;
+
+  /** Значение режима, используемое для локализованного описания (например, секунды slow mode). */
+  duration?: number;
 }

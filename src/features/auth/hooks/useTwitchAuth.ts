@@ -3,12 +3,11 @@ import type { TwitchAuthHookResult, TwitchUserSession } from '../types'
 import { useTwitchLogin } from './useTwitchLogin.ts'
 import { useTwitchChannelState } from './useTwitchChannelState.ts'
 import {
-  TWITCH_AUTH_UI_MESSAGES,
-  TWITCH_SESSION_ERRORS,
   TWITCH_TOKEN_VALIDATION_INTERVAL_MS,
   TWITCH_TOKEN_VALIDATION_STATUSES,
 } from '../../../constants/auth.constants.ts'
 import { AUTH_STORAGE_KEYS } from '../../../constants/storage.constants.ts'
+import { getMessages } from '../../locale/store/localeStore.ts'
 import { useChannelProfile } from './useChannelProfile.ts'
 import { useSessionStorage } from '../../../hooks/useSessionStorage.ts'
 import { validateTwitchToken } from '../utils/validateTwitchToken.ts'
@@ -76,8 +75,8 @@ export const useTwitchAuth = (): TwitchAuthHookResult => {
     if (result.status !== TWITCH_TOKEN_VALIDATION_STATUSES.VALID) {
       throw new Error(
         result.status === TWITCH_TOKEN_VALIDATION_STATUSES.UNAVAILABLE
-          ? TWITCH_AUTH_UI_MESSAGES.VALIDATION_UNAVAILABLE
-          : TWITCH_AUTH_UI_MESSAGES.VALIDATION_FAILED,
+          ? getMessages().auth.errors.validationUnavailable
+          : getMessages().auth.errors.validationFailed,
       )
     }
 
@@ -162,7 +161,7 @@ export const useTwitchAuth = (): TwitchAuthHookResult => {
   useEffect(() => {
     if (storedSession === null || accessToken) return
 
-    console.error(TWITCH_SESSION_ERRORS.CORRUPTED)
+    console.error(getMessages().auth.sessionErrors.corrupted)
     setSession(null)
   }, [storedSession, accessToken, setSession])
 
@@ -216,8 +215,8 @@ export const useTwitchAuth = (): TwitchAuthHookResult => {
    * @param error - Пойманная ошибка.
    */
   const handleAuthInitError = useCallback((error: unknown): void => {
-    console.error(TWITCH_SESSION_ERRORS.INIT_FAILED, error)
-    failAuth(TWITCH_AUTH_UI_MESSAGES.INIT_FAILED)
+    console.error(getMessages().auth.sessionErrors.initFailed, error)
+    failAuth(getMessages().auth.errors.initFailed)
   }, [failAuth])
 
   useEffect(() => {

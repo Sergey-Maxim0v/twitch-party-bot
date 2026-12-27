@@ -33,13 +33,3 @@ export const PANEL_TRANSITION_PROPERTIES = {
   HORIZONTAL: 'width',
   VERTICAL: 'height',
 } as const
-
-/**
- * Заголовки панелей рабочего пространства.
- */
-export const WORKSPACE_PANEL_TITLES = {
-  SETTINGS: 'Настройки',
-  LOGS: 'Логи',
-  QUEUE: 'Очередь',
-  CHAT: 'Чат трансляции',
-} as const

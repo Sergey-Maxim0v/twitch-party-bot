@@ -5,7 +5,8 @@ interface CircleConfig {
   maxXY: number;
   minSize: number;
   minXY: number;
-  moveInterval: number;
+  moveDuration: number;
+  sizeInterval: number;
 }
 
 interface CircleState {
@@ -14,25 +15,18 @@ interface CircleState {
   y: number;
 }
 
-/** Параметры движения и размера пяти пузырей (совпадают с bg-animated-bubbles). */
+/**
+ * Параметры движения и размера пяти пузырей.
+ * Диапазон позиции покрывает весь экран (с запасом под размер круга 100vh).
+ * Интервалы разные, чтобы круги не останавливались синхронно.
+ */
 const CIRCLES: readonly CircleConfig[] = [
-  { maxSize: 60, maxXY: 70, minSize: 30, minXY: -20, moveInterval: 7000 },
-  { maxSize: 100, maxXY: 70, minSize: 10, minXY: -20, moveInterval: 7500 },
-  { maxSize: 80, maxXY: 70, minSize: 40, minXY: -20, moveInterval: 8500 },
-  { maxSize: 80, maxXY: 70, minSize: 40, minXY: 0, moveInterval: 6000 },
-  { maxSize: 80, maxXY: 70, minSize: 40, minXY: 0, moveInterval: 6000 },
+  { maxSize: 60, minSize: 30, minXY: -10, maxXY: 90, moveDuration: 9000, sizeInterval: 3000 },
+  { maxSize: 100, minSize: 10, minXY: -10, maxXY: 90, moveDuration: 11200, sizeInterval: 3500 },
+  { maxSize: 80, minSize: 40, minXY: -10, maxXY: 90, moveDuration: 13400, sizeInterval: 4000 },
+  { maxSize: 80, minSize: 40, minXY: -10, maxXY: 90, moveDuration: 15600, sizeInterval: 4500 },
+  { maxSize: 80, minSize: 40, minXY: -10, maxXY: 90, moveDuration: 17800, sizeInterval: 5000 },
 ]
-
-/** Начальные позиции пузырей в % от ширины/высоты экрана (совпадают с CSS). */
-const INITIAL_POSITIONS: readonly (readonly [number, number])[] = [
-  [-20, -20],
-  [0, 100],
-  [100, 100],
-  [100, 0],
-  [100, 100],
-]
-
-const SIZE_INTERVAL = 3000
 
 const CONTAINER_STYLES = `
 .animated-bubbles {
@@ -57,14 +51,14 @@ const CIRCLE_STYLES = `
   border-radius: 50%;
   opacity: 0.9;
   will-change: transform, scale;
-  transition: transform var(--move-duration, 7s) ease-in-out, scale 3s ease-in-out;
+  transition: transform var(--move-duration, 10s) ease-in-out, scale var(--size-duration, 4s) ease-in-out;
 }
 
-.animated-bubbles__circle_1 { transform: translate3d(-20vw, -20vh, 0); scale: 0.45; --move-duration: 7000ms; }
-.animated-bubbles__circle_2 { transform: translate3d(100vw, 0, 0); scale: 0.55; --move-duration: 7500ms; }
-.animated-bubbles__circle_3 { transform: translate3d(100vw, 100vh, 0); scale: 0.6; --move-duration: 8500ms; }
-.animated-bubbles__circle_4 { transform: translate3d(0, 100vh, 0); scale: 0.6; opacity: 0.3; --move-duration: 6000ms; }
-.animated-bubbles__circle_5 { transform: translate3d(100vw, 100vh, 0); scale: 0.6; opacity: 0.5; --move-duration: 6000ms; }
+.animated-bubbles__circle_1 { transform: translate3d(10vw, 15vh, 0); scale: 0.45; --move-duration: 9000ms; --size-duration: 3000ms; }
+.animated-bubbles__circle_2 { transform: translate3d(70vw, 10vh, 0); scale: 0.55; --move-duration: 11200ms; --size-duration: 3500ms; }
+.animated-bubbles__circle_3 { transform: translate3d(60vw, 75vh, 0); scale: 0.6; --move-duration: 13400ms; --size-duration: 4000ms; }
+.animated-bubbles__circle_4 { transform: translate3d(15vw, 70vh, 0); scale: 0.6; opacity: 0.3; --move-duration: 15600ms; --size-duration: 4500ms; }
+.animated-bubbles__circle_5 { transform: translate3d(40vw, 35vh, 0); scale: 0.6; opacity: 0.5; --move-duration: 17800ms; --size-duration: 5000ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .animated-bubbles__circle { transition: none; }
@@ -105,48 +99,142 @@ const BUBBLES_STYLES = `${CONTAINER_STYLES}${CIRCLE_STYLES}${LIGHT_THEME_STYLES}
 const getRandom = (min: number, max: number): number => Math.random() * (max - min) + min
 
 /**
+ * Подбирает длительность так, чтобы в один момент завершалось не больше двух анимаций.
+ * Это предотвращает синхронные "остановки" кругов.
+ */
+const reserveDuration = (
+  stopTimes: number[],
+  baseMs: number,
+  stepMs = 500,
+  maxExtraMs = 10000,
+): number => {
+  const now = performance.now()
+  const collisionWindowMs = 450
+
+  let bestDuration = baseMs
+  let bestStopAt = now + baseMs
+  let bestCollisions = Number.POSITIVE_INFINITY
+
+  for (let extra = 0; extra <= maxExtraMs; extra += stepMs) {
+    const duration = baseMs + extra
+    const stopAt = now + duration
+    const collisions = stopTimes.filter(time => Math.abs(time - stopAt) < collisionWindowMs).length
+
+    if (collisions < bestCollisions) {
+      bestCollisions = collisions
+      bestDuration = duration
+      bestStopAt = stopAt
+    }
+
+    if (collisions < 2) {
+      stopTimes.push(stopAt)
+      const cutoff = now - 5000
+      for (let index = stopTimes.length - 1; index >= 0; index -= 1) {
+        if (stopTimes[index] < cutoff) stopTimes.splice(index, 1)
+      }
+      return duration
+    }
+  }
+
+  stopTimes.push(bestStopAt)
+  const cutoff = now - 5000
+  for (let index = stopTimes.length - 1; index >= 0; index -= 1) {
+    if (stopTimes[index] < cutoff) stopTimes.splice(index, 1)
+  }
+  return bestDuration
+}
+
+/**
  * Общий анимированный фон из плавно перемещающихся и меняющих размер пузырей.
  * Тема берётся из `data-theme` на `<html>` (устанавливается `useTheme`), состояние анимации хранится
  * только в ref — без перерендеров.
  */
 export const AnimatedBubblesBackground: FC = memo(() => {
   const circlesRef = useRef<(HTMLDivElement | null)[]>([])
-  const statesRef = useRef<CircleState[]>(CIRCLES.map((config, index) => ({
+  const statesRef = useRef<CircleState[]>(CIRCLES.map(config => ({
     scale: (config.minSize + config.maxSize) / 200,
-    x: INITIAL_POSITIONS[index][0],
-    y: INITIAL_POSITIONS[index][1],
+    x: getRandom(config.minXY, config.maxXY),
+    y: getRandom(config.minXY, config.maxXY),
   })))
 
   useEffect(() => {
-    let intervals: number[] = []
+    // В Set хранятся только активные таймеры: ID удаляется при срабатывании,
+    // чтобы не накапливаться при каждом перепланировании движения/размера.
+    const timeouts = new Set<number>()
+    const stopTimes: number[] = []
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-    const moveCircle = (circle: HTMLDivElement, config: CircleConfig, index: number) => {
+    const schedule = (callback: () => void, delay: number) => {
+      const timeoutId = window.setTimeout(() => {
+        timeouts.delete(timeoutId)
+        callback()
+      }, delay)
+      timeouts.add(timeoutId)
+    }
+
+    const applyPosition = (circle: HTMLDivElement, config: CircleConfig, index: number) => {
+      // Случайная точка по всему экрану (диапазон покрывает viewport с запасом под размер круга).
       statesRef.current[index].x = getRandom(config.minXY, config.maxXY)
       statesRef.current[index].y = getRandom(config.minXY, config.maxXY)
       const { x, y } = statesRef.current[index]
       circle.style.transform = `translate3d(${x}vw, ${y}vh, 0)`
     }
 
-    const resizeCircle = (circle: HTMLDivElement, config: CircleConfig, index: number) => {
+    const applySize = (circle: HTMLDivElement, config: CircleConfig, index: number) => {
       statesRef.current[index].scale = getRandom(config.minSize, config.maxSize) / 100
       circle.style.scale = `${statesRef.current[index].scale}`
     }
 
+    const scheduleMove = (circle: HTMLDivElement, config: CircleConfig, index: number) => {
+      // Резервируем время остановки: одновременно могут остановиться не более 2 кругов.
+      const duration = reserveDuration(stopTimes, config.moveDuration, 700)
+      circle.style.setProperty('--move-duration', `${duration}ms`)
+      applyPosition(circle, config, index)
+      schedule(() => scheduleMove(circle, config, index), duration)
+    }
+
+    const scheduleResize = (circle: HTMLDivElement, config: CircleConfig, index: number) => {
+      // Размер меняется с интервалом 3..5 сек (шаг 0.5 сек), с разнесением остановок.
+      const maxExtraMs = Math.max(0, 5000 - config.sizeInterval)
+      const duration = reserveDuration(stopTimes, config.sizeInterval, 500, maxExtraMs)
+      circle.style.setProperty('--size-duration', `${duration}ms`)
+      applySize(circle, config, index)
+      schedule(() => scheduleResize(circle, config, index), duration)
+    }
+
     const stop = () => {
-      intervals.forEach(id => window.clearInterval(id))
-      intervals = []
+      timeouts.forEach(timeoutId => window.clearTimeout(timeoutId))
+      timeouts.clear()
+      stopTimes.length = 0
     }
 
     const start = () => {
-      if (intervals.length > 0 || document.hidden || motionQuery.matches) return
+      if (timeouts.size > 0 || document.hidden || motionQuery.matches) return
 
       CIRCLES.forEach((config, index) => {
         const circle = circlesRef.current[index]
         if (!circle) return
 
-        intervals.push(window.setInterval(() => moveCircle(circle, config, index), config.moveInterval))
-        intervals.push(window.setInterval(() => resizeCircle(circle, config, index), SIZE_INTERVAL))
+        // Начальная расстановка без анимации: случайно по всему экрану, без "кучки".
+        const previousTransition = circle.style.transition
+        circle.style.transition = 'none'
+        applyPosition(circle, config, index)
+        applySize(circle, config, index)
+        // Принудительно применяем стили до включения transition.
+        circle.getBoundingClientRect()
+        circle.style.transition = previousTransition
+
+        // Разные стартовые задержки, чтобы переключения не совпадали.
+        const initialMoveDelay = 600 + index * 1300
+        const initialSizeDelay = 400 + index * 700
+
+        schedule(() => {
+          scheduleMove(circle, config, index)
+        }, initialMoveDelay)
+
+        schedule(() => {
+          scheduleResize(circle, config, index)
+        }, initialSizeDelay)
       })
     }
 
@@ -159,14 +247,6 @@ export const AnimatedBubblesBackground: FC = memo(() => {
       stop()
       start()
     }
-
-    CIRCLES.forEach((config, index) => {
-      const circle = circlesRef.current[index]
-      if (!circle) return
-
-      moveCircle(circle, config, index)
-      resizeCircle(circle, config, index)
-    })
 
     start()
 

@@ -5,12 +5,14 @@ import type { QueueListProps } from '../../../components/QueueCollapse.tsx'
 import { QueueDropList } from './QueueDropList.tsx'
 import { QUEUE_TYPES } from '../types.ts'
 import { formatQueueBadge } from '../utils/formatQueueBadge.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * Список игроков, ожидающих своей очереди.
  */
 export const QueueWaitingList: FC<QueueListProps> = ({ className = '', onOpenChange, open }) => {
   const { waitingQueue } = useQueue()
+  const { messages } = useLocale()
   const { settings } = useQueueSettings()
 
   const queueLength = waitingQueue?.length ?? 0
@@ -36,7 +38,7 @@ export const QueueWaitingList: FC<QueueListProps> = ({ className = '', onOpenCha
       open={open}
       players={waitingQueue}
       queueType={QUEUE_TYPES.WAITING}
-      title="Список ожидающих"
+      title={messages.queue.lists.waiting}
     />
   )
 }

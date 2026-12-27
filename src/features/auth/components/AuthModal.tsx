@@ -1,15 +1,13 @@
 import { type FC } from 'react'
 import { useAuth } from '../hooks/useAuth.ts'
 import { TWITCH_AUTH_STAGES } from '../types'
-import {
-  TWITCH_AUTH_MODAL_UI_MESSAGES,
-  TWITCH_AUTH_UI_MESSAGES,
-} from '../../../constants/auth.constants.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * Модальное окно, отражающее текущую стадию авторизации Twitch.
  */
 export const AuthModal: FC = () => {
+  const { messages } = useLocale()
   const {
     isModalOpen,
     authStage,
@@ -21,6 +19,8 @@ export const AuthModal: FC = () => {
 
   if (!isModalOpen) return null
 
+  const { auth } = messages
+
   return (
     <div className="modal modal-open z-200">
       <div className="modal-box max-w-sm flex flex-col items-center text-center p-6 gap-4">
@@ -29,10 +29,10 @@ export const AuthModal: FC = () => {
           <>
             <span className="loading loading-ring loading-lg text-secondary"></span>
             <h3 className="font-bold text-lg">
-              {TWITCH_AUTH_MODAL_UI_MESSAGES.VALIDATING_TITLE}
+              {auth.modal.validatingTitle}
             </h3>
             <p className="text-sm text-base-content/70">
-              {TWITCH_AUTH_MODAL_UI_MESSAGES.VALIDATING_DESCRIPTION}
+              {auth.modal.validatingDescription}
             </p>
           </>
         )}
@@ -47,14 +47,14 @@ export const AuthModal: FC = () => {
               </svg>
             </div>
             <h3 className="font-bold text-lg text-success">
-              {TWITCH_AUTH_MODAL_UI_MESSAGES.SUCCESS_TITLE}
+              {auth.modal.successTitle}
             </h3>
             <p className="text-sm text-base-content/70">
-              {TWITCH_AUTH_MODAL_UI_MESSAGES.SUCCESS_DESCRIPTION}
+              {auth.modal.successDescription}
             </p>
             {!isStoragePersistent && (
               <p className="text-xs text-warning">
-                {TWITCH_AUTH_UI_MESSAGES.STORAGE_PERSISTENCE_UNAVAILABLE}
+                {auth.errors.storagePersistenceUnavailable}
               </p>
             )}
           </>
@@ -72,17 +72,17 @@ export const AuthModal: FC = () => {
               </svg>
             </div>
             <h3 className="font-bold text-lg text-error">
-              {TWITCH_AUTH_MODAL_UI_MESSAGES.ERROR_TITLE}
+              {auth.modal.errorTitle}
             </h3>
             <p className="text-sm text-error/90 max-w-xs wrap-break-word">
-              {error || TWITCH_AUTH_UI_MESSAGES.UNKNOWN_AUTH}
+              {error || auth.errors.unknownAuth}
             </p>
             <div className="modal-action grid grid-cols-2 gap-2 w-full mt-2">
               <button className="btn btn-primary btn-sm" onClick={login}>
-                {TWITCH_AUTH_MODAL_UI_MESSAGES.RETRY}
+                {auth.modal.retry}
               </button>
               <button className="btn btn-ghost btn-sm" onClick={closeModal}>
-                {TWITCH_AUTH_MODAL_UI_MESSAGES.CLOSE}
+                {auth.modal.close}
               </button>
             </div>
           </>

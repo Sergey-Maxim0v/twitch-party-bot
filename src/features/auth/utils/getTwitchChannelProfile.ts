@@ -1,5 +1,4 @@
 import {
-  TWITCH_CHANNEL_PROFILE_LOG_MESSAGES,
   TWITCH_CHANNEL_PROFILE_STATUSES,
   TWITCH_CLIENT_ID,
   TWITCH_UNAUTHORIZED_STATUS,
@@ -8,6 +7,7 @@ import {
   TWITCH_HELIX_BASE_URL,
   TWITCH_HELIX_REQUEST_TIMEOUT_MS,
 } from '../../../constants/twitch.constants.ts'
+import { getMessages } from '../../../features/locale/store/localeStore.ts'
 import { validateChannelName } from './validateChannelName.ts'
 
 export interface TwitchChannelData {
@@ -78,7 +78,7 @@ export const getTwitchChannelProfile = async (
     }
 
     if (!response.ok) {
-      console.error(TWITCH_CHANNEL_PROFILE_LOG_MESSAGES.HTTP_ERROR(response.status))
+      console.error(getMessages().auth.channelProfileLog.httpError(response.status))
       return { status: TWITCH_CHANNEL_PROFILE_STATUSES.UNAVAILABLE }
     }
 
@@ -99,7 +99,7 @@ export const getTwitchChannelProfile = async (
       },
     }
   } catch (error) {
-    console.error(TWITCH_CHANNEL_PROFILE_LOG_MESSAGES.NETWORK_ERROR, error)
+    console.error(getMessages().auth.channelProfileLog.networkError, error)
     return { status: TWITCH_CHANNEL_PROFILE_STATUSES.UNAVAILABLE }
   }
 }

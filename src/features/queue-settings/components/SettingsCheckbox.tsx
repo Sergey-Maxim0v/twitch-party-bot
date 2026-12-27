@@ -1,4 +1,5 @@
 import { type FC } from 'react'
+import { SETTINGS_CHECKBOX_BASE_CLASS } from '../../../constants/ui.constants.ts'
 
 interface SettingsCheckboxProps {
   label: string;
@@ -32,7 +33,7 @@ export const SettingsCheckbox: FC<SettingsCheckboxProps> = ({
 
       <input
         checked={checked}
-        className="checkbox checkbox-primary checkbox-sm shrink-0 mt-0.5 focus:input-primary focus:outline-none"
+        className={`${SETTINGS_CHECKBOX_BASE_CLASS} checkbox-sm mt-0.5`}
         disabled={disabled}
         onChange={e => onChange(e.target.checked)}
         type="checkbox"

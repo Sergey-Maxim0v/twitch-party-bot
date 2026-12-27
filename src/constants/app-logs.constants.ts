@@ -1,3 +1,5 @@
+import { getMessages } from '../features/locale/store/localeStore.ts'
+
 /**
  * Максимальное количество записей, хранимых в журнале приложения.
  */
@@ -29,22 +31,24 @@ export const APP_LOG_SOURCES = {
 
 /**
  * Имя актора по умолчанию, когда никнейм пользователя недоступен.
+ * Предпочитайте читать это значение из `messages.appLogs.fallbackActor`.
  */
-export const APP_LOG_FALLBACK_ACTOR = 'Вы'
+export const APP_LOG_FALLBACK_ACTOR = getMessages().appLogs.fallbackActor
 
 /**
  * Отображаемое имя системного актора.
+ * Предпочитайте читать это значение из `messages.appLogs.systemActor`.
  */
-export const APP_LOG_SYSTEM_ACTOR = 'Система'
+export const APP_LOG_SYSTEM_ACTOR = getMessages().appLogs.systemActor
 
 /**
  * Подписи источников действий для журнала приложения.
  */
 export const APP_LOG_SOURCE_LABELS = {
-  STREAMER_UI: 'Пользователь приложения',
-  CHAT_MODERATOR: 'Модератор в чате',
-  CHAT_USER: 'Участник чата',
-  APPLICATION: APP_LOG_SYSTEM_ACTOR,
+  get STREAMER_UI() { return getMessages().appLogs.sources.streamerUi },
+  get CHAT_MODERATOR() { return getMessages().appLogs.sources.chatModerator },
+  get CHAT_USER() { return getMessages().appLogs.sources.chatUser },
+  get APPLICATION() { return getMessages().appLogs.sources.application },
 } as const satisfies Record<keyof typeof APP_LOG_SOURCES, string>
 
 /**
@@ -56,5 +60,5 @@ export const APP_LOG_TWITCH_ACTOR = 'twitch'
  * Тексты приветственного сообщения журнала при запуске приложения.
  */
 export const APP_LOG_STARTUP_MESSAGES = {
-  WELCOME: 'Добро пожаловать в Twitch Party Bot! Сейчас доступен ручной режим. Войдите через Twitch и выберите канал, чтобы бот автоматически собирал очередь из чата.',
+  get WELCOME() { return getMessages().appLogs.welcome },
 } as const

@@ -1,3 +1,5 @@
+import { getMessages } from '../features/locale/store/localeStore.ts'
+
 /**
  * Статусы соединения с IRC-сокетом Twitch.
  */
@@ -78,23 +80,23 @@ export const SOCKET_RECONNECT_LOG_PREFIX = '[TwitchReconnectManager]'
  * Тексты сообщений менеджера жизненного цикла сокета.
  */
 export const SOCKET_LOG_MESSAGES = {
-  CLOSE_FAILED: 'Ошибка при закрытии сокета',
-  SEND_FAILED: 'Ошибка отправки данных',
-  SEND_LINE_BREAK: 'Отправка отклонена: IRC-команда содержит перевод строки',
-  SEND_SKIPPED: 'Отправка пропущена: сокет не открыт',
+  get CLOSE_FAILED() { return getMessages().socket.logs.closeFailed },
+  get SEND_FAILED() { return getMessages().socket.logs.sendFailed },
+  get SEND_LINE_BREAK() { return getMessages().socket.logs.sendLineBreak },
+  get SEND_SKIPPED() { return getMessages().socket.logs.sendSkipped },
 } as const
 
 /**
  * Тексты сообщений менеджера переподключения.
  */
 export const SOCKET_RECONNECT_LOG_MESSAGES = {
-  SESSION_PARAMS_MISSING: 'Подключение невозможно: отсутствуют параметры сессии',
+  get SESSION_PARAMS_MISSING() { return getMessages().socket.logs.sessionParamsMissing },
 } as const
 
 /**
  * Тексты журнала приложения о терминальном отказе соединения.
  */
 export const SOCKET_FAILURE_LOG_MESSAGES = {
-  AUTH: 'Twitch отклонил авторизацию: токен недействителен. Требуется повторный вход.',
-  LIMIT: (attempts: number): string => `Превышен лимит попыток подключения (${attempts}). Автоматическое восстановление остановлено.`,
+  get AUTH() { return getMessages().socket.logs.authFailure },
+  LIMIT: (attempts: number): string => getMessages().socket.logs.attemptsLimit(attempts),
 } as const

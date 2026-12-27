@@ -1,11 +1,15 @@
-import { type MoveDecision, type QueueHandlerArgs } from '../types'
+import { type MoveDecision, type MutableQueueType, type QueueHandlerArgs } from '../types'
 import { APP_LOG_STATUSES } from '../../app-logs/types.ts'
-import { QUEUE_MOVE_LOG_MESSAGES, QUEUE_TYPE_LABELS_LOCATIVE } from '../../../constants/queue.constants.ts'
+import { QUEUE_MOVE_LOG_MESSAGES } from '../../../constants/queue.constants.ts'
 import { decideMove, type MovePlayerArgs } from './decideMove.ts'
 import { formatMoveLog } from './formatMoveLog.ts'
 import { hasSameQueueOrder } from './queuePlayers.utils.ts'
 
-type HandleMovePlayerArgs = QueueHandlerArgs & MovePlayerArgs
+type HandleMovePlayerArgs = QueueHandlerArgs & MovePlayerArgs & {
+  queueTypeLabels: Record<MutableQueueType, string>;
+  queueTypeLabelsLocative: Record<MutableQueueType, string>;
+  queueTypeLabelsAccusative: Record<MutableQueueType, string>;
+}
 
 export const handleMovePlayer = ({
   queueEntryId,
@@ -21,6 +25,9 @@ export const handleMovePlayer = ({
   getState,
   setState,
   pushLog,
+  queueTypeLabels,
+  queueTypeLabelsLocative,
+  queueTypeLabelsAccusative,
 }: HandleMovePlayerArgs): MoveDecision => {
   const prev = getState()
   const decision = decideMove({
@@ -43,7 +50,7 @@ export const handleMovePlayer = ({
 
   if (decision.isMoved) {
     pushLog({
-      message: formatMoveLog(decision, targetQueueType),
+      message: formatMoveLog(decision, targetQueueType, queueTypeLabels, queueTypeLabelsAccusative),
       status: APP_LOG_STATUSES.INFO,
       source,
       actorUsername,
@@ -55,7 +62,7 @@ export const handleMovePlayer = ({
     pushLog({
       message: QUEUE_MOVE_LOG_MESSAGES.DUPLICATE(
         decision.playerName,
-        QUEUE_TYPE_LABELS_LOCATIVE[targetQueueType],
+        queueTypeLabelsLocative[targetQueueType],
       ),
       status: APP_LOG_STATUSES.ERROR,
       source,

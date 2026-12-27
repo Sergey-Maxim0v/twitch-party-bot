@@ -2,12 +2,8 @@ import { useState, type FC } from 'react'
 import { useQueue } from '../../queue/hooks/useQueue.ts'
 import { useActorUsername } from '../../auth/hooks/useActorUsername.ts'
 import { APP_LOG_SOURCES } from '../../app-logs/types.ts'
-import {
-  QUEUE_CLEAR_TARGETS,
-  QUEUE_CLEAR_TARGET_UI,
-  QUEUE_CLEAR_UI,
-  type QueueClearTarget,
-} from '../../../constants/queue.constants.ts'
+import { QUEUE_CLEAR_TARGETS, type QueueClearTarget } from '../../../constants/queue.constants.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 import { DANGER_ACTION_BUTTON_CLASS } from '../../../constants/ui.constants.ts'
 import { QueueClearConfirmModal } from './QueueClearConfirmModal.tsx'
 import { SettingsSection } from './SettingsSection.tsx'
@@ -18,6 +14,7 @@ import type { SettingsSectionProps } from '../types.ts'
  */
 export const QueueClearSection: FC<SettingsSectionProps> = ({ className = '', titleClassName = '' }) => {
   const { balanceQueues, clearActiveQueue, clearQueueHistory, clearWaitingQueue } = useQueue()
+  const { messages } = useLocale()
   const actorUsername = useActorUsername('')
   const [pendingTarget, setPendingTarget] = useState<QueueClearTarget | null>(null)
 
@@ -49,7 +46,7 @@ export const QueueClearSection: FC<SettingsSectionProps> = ({ className = '', ti
     <SettingsSection
       className={className}
       spaced
-      title={QUEUE_CLEAR_UI.SECTION_TITLE}
+      title={messages.queue.settings.clear.sectionTitle}
       titleClassName={titleClassName}
     >
       <div className="form-control w-full flex flex-col gap-2">
@@ -60,7 +57,7 @@ export const QueueClearSection: FC<SettingsSectionProps> = ({ className = '', ti
             onClick={() => setPendingTarget(target)}
             type="button"
           >
-            {QUEUE_CLEAR_TARGET_UI[target].LABEL}
+            {messages.queue.settings.clear.target[target].label}
           </button>
         ))}
       </div>
@@ -69,7 +66,7 @@ export const QueueClearSection: FC<SettingsSectionProps> = ({ className = '', ti
         <QueueClearConfirmModal
           onCancel={() => setPendingTarget(null)}
           onConfirm={handleConfirm}
-          title={QUEUE_CLEAR_TARGET_UI[pendingTarget].QUESTION}
+          title={messages.queue.settings.clear.target[pendingTarget].question}
         />
       )}
     </SettingsSection>

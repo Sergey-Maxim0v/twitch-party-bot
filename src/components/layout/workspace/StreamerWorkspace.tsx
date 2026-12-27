@@ -7,11 +7,13 @@ import { getPanelDirections } from '../panel/utils/getPanelDirections.ts'
 import { BREAKPOINTS } from '../../../hooks/types/breakpoint.types.ts'
 import { useWorkspacePanels } from './hooks/useWorkspacePanels.ts'
 import { createWorkspacePanels } from './utils/createWorkspacePanels.tsx'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 
 /**
  * Рабочее пространство стримера с панелями настроек, очереди, логов и чата.
  */
 export const StreamerWorkspace: FC = () => {
+  const { messages } = useLocale()
   const [isOpenSettings, setIsOpenSettings] = useLocalStorage<boolean>(PANEL_STORAGE_KEYS.SETTINGS_OPEN, true)
   const [isOpenQueue, setIsOpenQueue] = useLocalStorage<boolean>(PANEL_STORAGE_KEYS.QUEUE_OPEN, true)
   const [isOpenLogs, setIsOpenLogs] = useLocalStorage<boolean>(PANEL_STORAGE_KEYS.LOGS_OPEN, true)
@@ -43,6 +45,7 @@ export const StreamerWorkspace: FC = () => {
     isOpenLogs,
     isOpenChat,
     panelStyle,
+    panelTitles: messages.panel.titles,
     setIsOpenSettings,
     setIsOpenQueue,
     setIsOpenLogs,

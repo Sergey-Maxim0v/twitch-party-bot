@@ -1,6 +1,7 @@
 import type { QueueSettings } from '../../queue-settings/types.ts'
 import { APP_LOG_STATUSES, type AppLogItem } from '../../app-logs/types.ts'
 import type { AppLogsContextValue } from '../../app-logs/context/AppLogsInstance.ts'
+import { getMessages } from '../../locale/store/localeStore.ts'
 
 export interface HandleBanPlayerArgs {
   /** Логин/никнейм пользователя для занесения в бан-лист */
@@ -53,7 +54,7 @@ export const handleBanPlayer = ({
   }
 
   if (alreadyBanned) {
-    pushBanlistLog(`Бан-лист очереди: ${displayName} уже находится в бан-листе.`)
+    pushBanlistLog(getMessages().queue.logs.banList.alreadyBanned(displayName))
 
     return { isBanned: false }
   }
@@ -61,7 +62,7 @@ export const handleBanPlayer = ({
   const updatedBanList = [...settings.banList, username]
   updateSettings({ banList: updatedBanList })
 
-  pushBanlistLog(`Бан-лист очереди: ${displayName} добавлен.`)
+  pushBanlistLog(getMessages().queue.logs.banList.banned(displayName))
 
   return { isBanned: true }
 }

@@ -9,9 +9,10 @@ import {
   type TwitchChannelProfileFailure,
 } from '../utils/getTwitchChannelProfile.ts'
 import { isChannelConnectRequired } from '../utils/isChannelConnectRequired.ts'
-import { TWITCH_CHANNEL_PROFILE_STATUSES, TWITCH_MANUAL_MODE_UI_MESSAGES } from '../../../constants/auth.constants.ts'
+import { TWITCH_CHANNEL_PROFILE_STATUSES } from '../../../constants/auth.constants.ts'
 import { ChannelInfoCard } from '../../channel-info/components/ChannelInfoCard.tsx'
 import { useEscapeKey } from '../../../hooks/useEscapeKey.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * Модальное окно выбора канала чата: свой канал или ручной ввод.
@@ -30,6 +31,7 @@ export const ChannelSelectModal: FC = () => {
   } = useAuth()
 
   const { connect, getClient } = useSocketContext()
+  const { messages } = useLocale()
 
   const [inputValue, setInputValue] = useState('')
   const [isChecking, setIsChecking] = useState(false)
@@ -49,6 +51,7 @@ export const ChannelSelectModal: FC = () => {
 
   const currentError = getChannelSelectCurrentError({
     channelError,
+    channelErrors: messages.auth.channelErrors,
     isValidationTriggered,
     value: inputValue,
     profileFailure,
@@ -156,7 +159,7 @@ export const ChannelSelectModal: FC = () => {
 
         {!isChecking && (
           <button
-            aria-label="Закрыть модальное окно"
+            aria-label={messages.auth.channelSelect.closeAria}
             className="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-base-content/70 hover:text-base-content"
             onClick={handleClose}
           >
@@ -165,12 +168,12 @@ export const ChannelSelectModal: FC = () => {
         )}
 
         <div className="text-center mt-2">
-          <h3 className="font-bold text-xl text-base-content">Выбор канала</h3>
+          <h3 className="font-bold text-xl text-base-content">{messages.auth.channelSelect.title}</h3>
           <p className="text-sm text-base-content/60 mt-1">
-            Укажите канал, сообщения которого бот должен начать отслеживать.
+            {messages.auth.channelSelect.description}
           </p>
           <p className="text-xs text-base-content/50 mt-1">
-            {TWITCH_MANUAL_MODE_UI_MESSAGES.CHANNEL_MODAL_HINT}
+            {messages.auth.manualMode.channelModalHint}
           </p>
         </div>
 
@@ -181,7 +184,7 @@ export const ChannelSelectModal: FC = () => {
           disabled={isChecking}
           onClick={handleOwnChannelClick}
         >
-          <span className="text-xs">Подключить канал</span>
+          <span className="text-xs">{messages.auth.channelSelect.connectChannel}</span>
           {session?.login && (
             <span className="font-bold text-sm">{userDisplayName ?? session.login}</span>
           )}
@@ -195,7 +198,7 @@ export const ChannelSelectModal: FC = () => {
               disabled={isChecking}
               name="Channel-name"
               onChange={handleInputChange}
-              placeholder="Название канала"
+              placeholder={messages.auth.channelSelect.placeholder}
               spellCheck="false"
               type="text"
               value={inputValue}
@@ -223,7 +226,7 @@ export const ChannelSelectModal: FC = () => {
             ) : inputValue.trim() ? (
               <>
                 <span className="text-xs">
-                  Подключить канал
+                  {messages.auth.channelSelect.connectChannel}
                 </span>
                 <span className="font-bold text-sm truncate max-w-full">
                   {inputValue}
@@ -231,7 +234,7 @@ export const ChannelSelectModal: FC = () => {
               </>
             ) : (
               <span className="font-bold text-sm">
-                Введите название
+                {messages.auth.channelSelect.enterName}
               </span>
             )}
           </button>

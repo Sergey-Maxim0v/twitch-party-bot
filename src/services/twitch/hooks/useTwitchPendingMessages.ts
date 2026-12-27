@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { PendingChatMessage, SendChatMessageOptions } from '../types.ts'
 import {
-  CHAT_SEND_FAIL_REASONS,
   TWITCH_PENDING_MESSAGE_SWEEP_INTERVAL_MS,
   TWITCH_PENDING_MESSAGE_TTL_MS,
   TWITCH_PENDING_MESSAGES_MAX,
 } from '../../../constants/twitch.constants.ts'
 import { rejectPendingMessages } from '../utils/rejectPendingMessages.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 
 /**
  * Очередь сообщений, ожидающих подтверждения USERSTATE, и таймер снятия ограничений чата.
@@ -17,6 +17,13 @@ import { rejectPendingMessages } from '../utils/rejectPendingMessages.ts'
  * Таймеры не покидают хук, поэтому гасятся при размонтировании.
  */
 export const useTwitchPendingMessages = () => {
+  const { messages } = useLocale()
+  const localeMessagesRef = useRef(messages.twitchChat)
+
+  useEffect(() => {
+    localeMessagesRef.current = messages.twitchChat
+  }, [messages.twitchChat])
+
   const pendingMessagesRef = useRef<PendingChatMessage[]>([])
   const timeoutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const sweepTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -64,7 +71,7 @@ export const useTwitchPendingMessages = () => {
     const now = Date.now()
 
     while (pendingMessages.length > 0 && now - pendingMessages[0].createdAt >= TWITCH_PENDING_MESSAGE_TTL_MS) {
-      pendingMessages.shift()?.onFailed?.(CHAT_SEND_FAIL_REASONS.NO_CONFIRMATION)
+      pendingMessages.shift()?.onFailed?.(localeMessagesRef.current.sendFailure.noConfirmation)
     }
 
     if (pendingMessages.length > 0) return
@@ -92,7 +99,7 @@ export const useTwitchPendingMessages = () => {
     pendingMessages.push({ ...options, text, createdAt: Date.now() })
 
     if (pendingMessages.length > TWITCH_PENDING_MESSAGES_MAX) {
-      pendingMessages.shift()?.onFailed?.(CHAT_SEND_FAIL_REASONS.QUEUE_OVERFLOW)
+      pendingMessages.shift()?.onFailed?.(localeMessagesRef.current.sendFailure.queueOverflow)
     }
 
     startSweepTimer()

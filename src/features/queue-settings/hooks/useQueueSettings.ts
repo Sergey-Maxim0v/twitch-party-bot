@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import { QueueSettingsContext } from '../context/QueueSettingsInstance.ts'
+import { getMessages } from '../../locale/store/localeStore.ts'
 
 /**
  * Хук для доступа к настройкам очереди.
@@ -8,7 +9,7 @@ import { QueueSettingsContext } from '../context/QueueSettingsInstance.ts'
 export const useQueueSettings = () => {
   const context = useContext(QueueSettingsContext)
   if (!context) {
-    throw new Error('useQueueSettings должен использоваться строго внутри QueueSettingsProvider')
+    throw new Error(getMessages().error.provider.queueSettings)
   }
   return context
 }

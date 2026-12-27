@@ -24,39 +24,9 @@ export const STATUS_BADGE_TYPES = {
 } as const
 
 /**
- * Тексты статусов соединения и доступа к чату в шапке приложения.
- */
-export const STATUS_TEXTS = {
-  CONNECTED: 'Подключен',
-  RESTRICTED: 'Ограничен',
-  BANNED: 'Забанен',
-  OFFLINE: 'Не подключен',
-  CONNECTING: 'Ожидание',
-  DISCONNECTED: 'Отключен',
-  FAILED: 'Ошибка',
-} as const
-
-/**
- * Тексты кнопок управления соединением.
- */
-export const CONNECTION_ACTION_TEXTS = {
-  RECONNECT: 'Переподключить',
-} as const
-
-/**
  * CSS-классы кнопки ручного переподключения.
  */
 export const RECONNECT_BUTTON_CLASS = 'btn btn-error btn-xs font-semibold'
-
-/**
- * CSS-классы кнопки отправки сообщения в зависимости от доступности чата.
- */
-export const TWITCH_CHAT_STATUS_BUTTON_CLASSES: Record<string, string> = {
-  [TWITCH_CHAT_ACCESS_STATUSES.CONNECTED]: 'btn-primary',
-  [TWITCH_CHAT_ACCESS_STATUSES.RESTRICTED]: 'btn-warning text-black',
-  [TWITCH_CHAT_ACCESS_STATUSES.OFFLINE]: 'btn-error text-white',
-  [TWITCH_CHAT_ACCESS_STATUSES.BANNED]: 'btn-neutral',
-}
 
 /**
  * Клавиши, обрабатываемые в полях ввода.
@@ -100,7 +70,38 @@ export const SETTINGS_SECTION_SPACED_CLASS = `w-full min-w-0 space-y-3 p-3 ${PAN
 /**
  * CSS-классы кнопки опасного действия во всю ширину.
  */
-export const DANGER_ACTION_BUTTON_CLASS = 'btn btn-block btn-error btn-outline btn-sm shadow-sm font-semibold truncate'
+export const DANGER_ACTION_BUTTON_CLASS =
+  'btn btn-block btn-error btn-outline btn-sm shadow-sm font-semibold truncate hover:bg-error/10 hover:text-error hover:border-error/40'
+
+/**
+ * Общая база для кнопок действий на панелях (размер, форма, поведение).
+ */
+export const PANEL_ACTION_BUTTON_BASE_CLASS =
+  'btn btn-sm justify-center gap-2 rounded-xl border font-semibold transition-all duration-200 active:scale-[0.99]'
+
+/**
+ * Общие CSS-классы приглушённой primary-кнопки действия на панели (без яркого фона).
+ * Визуально соответствует состоянию наведения кнопки "Завершить текущую очередь".
+ */
+export const PANEL_SUBTLE_PRIMARY_BUTTON_CLASS =
+  'border-primary/30 bg-primary/10 text-primary shadow-none hover:border-primary/40 hover:bg-primary/15'
+
+/**
+ * CSS-классы кнопки отправки сообщения в чат в зависимости от доступности чата.
+ * Сохраняет смену цвета по статусу, но в приглушённом стиле (без яркой заливки).
+ */
+export const TWITCH_CHAT_STATUS_BUTTON_CLASSES: Record<string, string> = {
+  [TWITCH_CHAT_ACCESS_STATUSES.CONNECTED]: PANEL_SUBTLE_PRIMARY_BUTTON_CLASS,
+  [TWITCH_CHAT_ACCESS_STATUSES.RESTRICTED]: 'border-warning/35 bg-warning/10 text-warning shadow-none hover:border-warning/50 hover:bg-warning/15',
+  [TWITCH_CHAT_ACCESS_STATUSES.OFFLINE]: 'border-error/35 bg-error/10 text-error shadow-none hover:border-error/50 hover:bg-error/15',
+  [TWITCH_CHAT_ACCESS_STATUSES.BANNED]: 'border-base-300/70 bg-base-200/60 text-base-content/60 shadow-none hover:border-base-300 hover:bg-base-200',
+}
+
+/**
+ * Общие CSS-классы чекбоксов настроек: рамка как у выключенного, яркая галочка внутри.
+ */
+export const SETTINGS_CHECKBOX_BASE_CLASS =
+  'checkbox shrink-0 border border-primary/50 bg-transparent text-primary shadow-none checked:border-primary/50 checked:bg-transparent checked:text-primary checked:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20'
 
 /**
  * CSS-классы текстового поля ввода в панели настроек.

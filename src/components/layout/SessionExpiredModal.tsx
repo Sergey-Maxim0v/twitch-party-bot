@@ -1,18 +1,16 @@
 import { type FC } from 'react'
 import { LuClockAlert, LuTwitch } from 'react-icons/lu'
 import { useAuth } from '../../features/auth/hooks/useAuth.ts'
-import {
-  TWITCH_AUTH_UI_MESSAGES,
-  TWITCH_SESSION_EXPIRED_MODAL_UI_MESSAGES,
-} from '../../constants/auth.constants.ts'
 import { useSocketContext } from '../../services/socket/hooks/useSocketContext.ts'
 import { useEscapeKey } from '../../hooks/useEscapeKey.ts'
+import { useLocale } from '../../features/locale/hooks/useLocale.ts'
 
 /**
  * Модальное окно об истечении или отзыве сессии Twitch с возможностью
  * продолжить работу в ручном режиме без повторного входа.
  */
 export const SessionExpiredModal: FC = () => {
+  const { messages } = useLocale()
   const { isSessionExpired, isAuthenticated, login, dismissSessionExpired } = useAuth()
   const { resetConnectionStatus } = useSocketContext()
 
@@ -44,11 +42,11 @@ export const SessionExpiredModal: FC = () => {
         </div>
 
         <h3 className="font-bold text-xl text-base-content">
-          {TWITCH_SESSION_EXPIRED_MODAL_UI_MESSAGES.TITLE}
+          {messages.auth.sessionExpired.title}
         </h3>
 
         <p className="text-sm text-base-content/60">
-          {TWITCH_AUTH_UI_MESSAGES.SESSION_EXPIRED}
+          {messages.auth.errors.sessionExpired}
         </p>
 
         <div className="modal-action w-full mt-2 flex gap-2">
@@ -57,7 +55,7 @@ export const SessionExpiredModal: FC = () => {
             onClick={handleClose}
             type="button"
           >
-            {TWITCH_SESSION_EXPIRED_MODAL_UI_MESSAGES.MANUAL_MODE}
+            {messages.auth.sessionExpired.manualMode}
           </button>
 
           <button
@@ -66,7 +64,7 @@ export const SessionExpiredModal: FC = () => {
             type="button"
           >
             <LuTwitch className="text-base" />
-            <span>{TWITCH_SESSION_EXPIRED_MODAL_UI_MESSAGES.LOGIN}</span>
+            <span>{messages.auth.login.action}</span>
           </button>
         </div>
       </div>

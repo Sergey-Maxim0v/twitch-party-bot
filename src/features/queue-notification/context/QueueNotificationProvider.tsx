@@ -6,7 +6,7 @@ import { useQueueSettings } from '../../queue-settings/hooks/useQueueSettings.ts
 import { useAppLogs } from '../../app-logs/hooks/useAppLogs.ts'
 import { useActorUsername } from '../../auth/hooks/useActorUsername.ts'
 import { APP_LOG_STATUSES, APP_LOG_SOURCES } from '../../app-logs/types.ts'
-import { QUEUE_CHAT_MESSAGE_SEPARATOR, QUEUE_CHAT_NOTIFICATION_MESSAGES, QUEUE_FULL_STATUS_HEADER } from '../../../constants/queue.constants.ts'
+import { QUEUE_CHAT_MESSAGE_SEPARATOR } from '../../../constants/queue.constants.ts'
 import { formatQueueOpenMessage } from '../utils/formatQueueOpenMessage.ts'
 import { formatQueueStatusMessage } from '../utils/formatQueueStatusMessage.ts'
 import { formatPrefixedMessage } from '../utils/formatPrefixedMessage.ts'
@@ -21,6 +21,7 @@ import { useNotificationActions } from '../hooks/useNotificationActions.ts'
 import { useSocketContext } from '../../../services/socket/hooks/useSocketContext.ts'
 import { TWITCH_CHAT_ACCESS_STATUSES } from '../../../services/socket/types.ts'
 import type { ChildrenProps } from '../../../types/common.types.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * Провайдер автоматических уведомлений о событиях очереди.
@@ -33,6 +34,9 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
   const { settings } = useQueueSettings()
   const { pushLog } = useAppLogs()
   const actorUsername = useActorUsername()
+  const { messages: localeMessages } = useLocale()
+  const chatMessages = localeMessages.queue.chatMessages
+  const notificationLogMessages = localeMessages.queue.logs.notifications
   const socketContext = useSocketContext()
 
   const chatAccessStatus = socketContext?.chatAccessStatus ?? TWITCH_CHAT_ACCESS_STATUSES.OFFLINE
@@ -79,7 +83,7 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
     isAutomated: true,
     onConfirmed: () => {
       pushLog({
-        message: `Автоматически отправлено сообщение в чат: ${message}`,
+        message: notificationLogMessages.sent(message),
         status: APP_LOG_STATUSES.SUCCESS,
         source: APP_LOG_SOURCES.APPLICATION,
         actorUsername,
@@ -87,13 +91,13 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
     },
     onFailed: reason => {
       pushLog({
-        message: `Не удалось отправить сообщение в чат: ${message}. Причина: ${reason}`,
+        message: notificationLogMessages.failed(message, reason),
         status: APP_LOG_STATUSES.ERROR,
         source: APP_LOG_SOURCES.APPLICATION,
         actorUsername,
       })
     },
-  }), [sendChatMessage, pushLog, actorUsername])
+  }), [sendChatMessage, pushLog, actorUsername, notificationLogMessages])
 
   const formatQueueStatus = useCallback((header?: string, separator?: string): string => formatQueueStatusMessage({
     activeUsernames: activeQueueRef.current,
@@ -103,7 +107,8 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
     prefix: settings.messagePrefix,
     header,
     separator,
-  }), [maxQueueSize, settings.marks, settings.messagePrefix])
+    messages: chatMessages,
+  }), [chatMessages, maxQueueSize, settings.marks, settings.messagePrefix])
 
   const sendMessage = useCallback((text: string): boolean => {
     if (!permissionsRef.current.allowSending) {
@@ -117,7 +122,7 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
 
     if (shouldLogBan) {
       pushLog({
-        message: 'Отправка уведомлений приостановлена: аккаунт забанен. Накопленные события будут отправлены после восстановления доступа.',
+        message: notificationLogMessages.banned,
         status: APP_LOG_STATUSES.WARNING,
         source: APP_LOG_SOURCES.APPLICATION,
         actorUsername,
@@ -134,7 +139,7 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
     }
 
     return sendAndLogNotification(text)
-  }, [sendAndLogNotification, isReadyForAutomations, chatAccessStatus, pushLog, actorUsername])
+  }, [sendAndLogNotification, isReadyForAutomations, chatAccessStatus, pushLog, actorUsername, notificationLogMessages])
 
   const sendMessageOpen = useCallback((): void => {
     clearBuffer()
@@ -143,9 +148,9 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
       return
     }
 
-    const messageText = formatQueueOpenMessage({ commands, prefix: settings.messagePrefix })
+    const messageText = formatQueueOpenMessage({ commands, prefix: settings.messagePrefix, messages: chatMessages })
     sendMessage(messageText)
-  }, [clearBuffer, commands, sendMessage, settings.messagePrefix])
+  }, [chatMessages, clearBuffer, commands, sendMessage, settings.messagePrefix])
 
   const sendMessageClose = useCallback((): void => {
     clearBuffer()
@@ -154,15 +159,15 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
       return
     }
 
-    sendMessage(formatQueueStatus(QUEUE_CHAT_NOTIFICATION_MESSAGES.QUEUE_CLOSED, QUEUE_CHAT_MESSAGE_SEPARATOR))
-  }, [clearBuffer, formatQueueStatus, sendMessage])
+    sendMessage(formatQueueStatus(chatMessages.notifications.queueClosed, QUEUE_CHAT_MESSAGE_SEPARATOR))
+  }, [chatMessages, clearBuffer, formatQueueStatus, sendMessage])
 
   const sendQueueFullMessage = useCallback((): void => {
     if (!permissionsRef.current.onQueueFull) {
       return
     }
 
-    const messageText = formatQueueStatus(QUEUE_FULL_STATUS_HEADER)
+    const messageText = formatQueueStatus(chatMessages.fullStatusHeader)
     const isSent = sendMessage(messageText)
 
     if (!isSent || !permissionsRef.current.allowSending) {
@@ -173,7 +178,7 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
       state: currentState,
       activeUsernames: activeQueueRef.current,
     }))
-  }, [formatQueueStatus, sendMessage])
+  }, [chatMessages, formatQueueStatus, sendMessage])
 
   const sendClearActive = useCallback((notify = true): void => {
     setState(currentState => pruneNotificationBufferForClear({
@@ -186,8 +191,8 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
     if (!notify) return
     if (!permissionsRef.current.onClearActive) return
 
-    sendMessage(formatPrefixedMessage(QUEUE_CHAT_NOTIFICATION_MESSAGES.CLEARED_ACTIVE, settings.messagePrefix))
-  }, [sendMessage, settings.messagePrefix])
+    sendMessage(formatPrefixedMessage(chatMessages.notifications.clearedActive, settings.messagePrefix))
+  }, [chatMessages, sendMessage, settings.messagePrefix])
 
   const sendClearWaiting = useCallback((notify = true): void => {
     setState(currentState => pruneNotificationBufferForClear({
@@ -200,8 +205,8 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
     if (!notify) return
     if (!permissionsRef.current.onClearWaiting) return
 
-    sendMessage(formatPrefixedMessage(QUEUE_CHAT_NOTIFICATION_MESSAGES.CLEARED_WAITING, settings.messagePrefix))
-  }, [sendMessage, settings.messagePrefix])
+    sendMessage(formatPrefixedMessage(chatMessages.notifications.clearedWaiting, settings.messagePrefix))
+  }, [chatMessages, sendMessage, settings.messagePrefix])
 
   const sendClearAll = useCallback((notify = true): void => {
     const activeUsernames = activeQueueRef.current
@@ -223,11 +228,11 @@ export const QueueNotificationProvider: FC<ChildrenProps> = ({ children }) => {
 
     if (!notify) return
 
-    const message = resolveClearNotificationMessage(permissionsRef.current)
+    const message = resolveClearNotificationMessage(permissionsRef.current, chatMessages.notifications)
     if (!message) return
 
     sendMessage(formatPrefixedMessage(message, settings.messagePrefix))
-  }, [sendMessage, settings.messagePrefix])
+  }, [chatMessages, sendMessage, settings.messagePrefix])
 
   const sendCurrentQueueStatus = useCallback((): void => {
     sendMessage(formatQueueStatus())

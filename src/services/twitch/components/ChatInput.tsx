@@ -3,8 +3,11 @@ import { LuSend } from 'react-icons/lu'
 import { useSocketContext } from '../../socket/hooks/useSocketContext.ts'
 import { TWITCH_CHAT_MESSAGE_MAX_LENGTH, TWITCH_CHAT_MESSAGE_MIN_LENGTH } from '../../../constants/twitch.constants.ts'
 import { TWITCH_CHAT_ACCESS_STATUSES } from '../../socket/types.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 import {
   CHAT_INPUT_STYLES,
+  PANEL_ACTION_BUTTON_BASE_CLASS,
+  PANEL_SUBTLE_PRIMARY_BUTTON_CLASS,
   PANEL_TEXT_INPUT_PLACEHOLDER_CLASS,
   PANEL_TEXT_INPUT_SURFACE_CLASS,
   TWITCH_CHAT_STATUS_BUTTON_CLASSES,
@@ -25,6 +28,7 @@ export const ChatInput = ({ actions, disabled = false, onSendMessage }: ChatInpu
   const [isOverflowed, setIsOverflowed] = useState(false)
 
   const socketContext = useSocketContext()
+  const { messages } = useLocale()
 
   useEffect(() => {
     const textarea = textareaRef.current
@@ -80,7 +84,7 @@ export const ChatInput = ({ actions, disabled = false, onSendMessage }: ChatInpu
   }
 
   const currentStatus = socketContext?.chatAccessStatus || TWITCH_CHAT_ACCESS_STATUSES.OFFLINE
-  const buttonStatusClass = TWITCH_CHAT_STATUS_BUTTON_CLASSES[currentStatus] || 'btn-primary'
+  const buttonStatusClass = TWITCH_CHAT_STATUS_BUTTON_CLASSES[currentStatus] || PANEL_SUBTLE_PRIMARY_BUTTON_CLASS
 
   return (
     <div className="relative z-10 shrink-0 border-t border-base-300/70 px-3 py-3">
@@ -97,7 +101,7 @@ export const ChatInput = ({ actions, disabled = false, onSendMessage }: ChatInpu
           name="chat-message"
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          placeholder={disabled ? 'Чат недоступен' : 'Отправить сообщение'}
+          placeholder={disabled ? messages.twitchChat.input.unavailable : messages.twitchChat.input.placeholder}
           ref={textareaRef}
           rows={1}
           value={value}
@@ -107,12 +111,12 @@ export const ChatInput = ({ actions, disabled = false, onSendMessage }: ChatInpu
           {actions}
 
           <button
-            className={`btn btn-sm btn-square transition-colors duration-200 ${buttonStatusClass}`}
+            className={`${PANEL_ACTION_BUTTON_BASE_CLASS} btn-square ${buttonStatusClass} disabled:border-base-300/70 disabled:bg-base-100/40 disabled:text-base-content/50 disabled:shadow-none`}
             disabled={disabled || !value.trim()}
-            title="Отправить"
+            title={messages.twitchChat.input.send}
             type="submit"
           >
-            <LuSend className="w-4 h-4" />
+            <LuSend className="h-4 w-4 shrink-0" />
           </button>
         </div>
 

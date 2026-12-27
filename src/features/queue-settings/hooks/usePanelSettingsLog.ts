@@ -2,21 +2,16 @@ import { useQueueSettings } from './useQueueSettings.ts'
 import { useSettingsLog } from './useSettingsLog.ts'
 import { useEffect, useRef } from 'react'
 import type { QueueMarkKey, QueueSettings } from '../types.ts'
-import {
-  QUEUE_COMMAND_LABELS,
-  QUEUE_MARK_LABELS,
-  QUEUE_MARK_LOG_MESSAGE,
-  QUEUE_MESSAGE_PREFIX_LABEL,
-  QUEUE_NOTIFICATION_LABELS,
-  QUEUE_SETTINGS_FALLBACKS,
-  QUEUE_SETTINGS_LOG_PREFIXES,
-  QUEUE_SETTING_LABELS,
-} from '../../../constants/queue.constants.ts'
 import { formatSettingValue } from '../utils/formatSettingValue.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /** Логирует изменения настроек очереди, сделанные через панель. */
 export const usePanelSettingsLog = () => {
   const { settings } = useQueueSettings()
+  const { messages } = useLocale()
+  const settingLabels = messages.queue.settings.labels.settings
+  const notificationLabels = messages.queue.settings.labels.notifications
+  const commandLabels = messages.queue.settings.labels.commands
   const logChange = useSettingsLog()
 
   const prevSettingsRef = useRef<QueueSettings | null>(settings)
@@ -29,42 +24,51 @@ export const usePanelSettingsLog = () => {
       return
     }
 
-    (Object.keys(QUEUE_SETTING_LABELS) as Array<keyof typeof QUEUE_SETTING_LABELS>).forEach(key => {
+    (Object.keys(settingLabels) as Array<keyof typeof settingLabels>).forEach(key => {
       const currentVal = settings[key]
       const prevVal = prev[key]
 
       if (currentVal === prevVal || prevVal === undefined) return
 
       logChange({
-        message: `${QUEUE_SETTINGS_LOG_PREFIXES.SETTING} ${QUEUE_SETTING_LABELS[key]} - ${formatSettingValue({ settingKey: key, value: currentVal })}`,
+        message: messages.queue.logs.settingChanged(
+          settingLabels[key],
+          formatSettingValue({ settingKey: key, value: currentVal, labels: messages.queue.settings.value }),
+        ),
       })
     })
 
     if (settings.messagePrefix !== prev.messagePrefix && prev.messagePrefix !== undefined) {
       logChange({
-        message: `${QUEUE_SETTINGS_LOG_PREFIXES.MESSAGE} ${QUEUE_MESSAGE_PREFIX_LABEL} - ${formatSettingValue({ value: settings.messagePrefix })}`,
+        message: messages.queue.logs.messageSettingChanged(
+          messages.queue.settings.messagePrefix.label,
+          formatSettingValue({ value: settings.messagePrefix, labels: messages.queue.settings.value }),
+        ),
       })
     }
 
-    for (const key of Object.keys(QUEUE_MARK_LABELS) as QueueMarkKey[]) {
+    for (const key of Object.keys(messages.queue.settings.marks) as QueueMarkKey[]) {
       const currentMark = settings.marks[key]
       const prevMark = prev.marks[key]
 
       if (currentMark === prevMark || prevMark === undefined) continue
 
       logChange({
-        message: QUEUE_MARK_LOG_MESSAGE(QUEUE_MARK_LABELS[key].toLowerCase(), prevMark, currentMark),
+        message: messages.queue.logs.markChanged(messages.queue.settings.marks[key].toLowerCase(), prevMark, currentMark),
       })
     }
 
-    (Object.keys(QUEUE_NOTIFICATION_LABELS) as Array<keyof typeof QUEUE_NOTIFICATION_LABELS>).forEach(key => {
+    (Object.keys(notificationLabels) as Array<keyof typeof notificationLabels>).forEach(key => {
       const currentVal = settings.chatNotificationPermissions?.[key]
       const prevVal = prev.chatNotificationPermissions?.[key]
 
       if (currentVal === prevVal || prevVal === undefined) return
 
       logChange({
-        message: `${QUEUE_SETTINGS_LOG_PREFIXES.MESSAGE} ${QUEUE_NOTIFICATION_LABELS[key]} - ${formatSettingValue({ value: currentVal })}`,
+        message: messages.queue.logs.messageSettingChanged(
+          notificationLabels[key],
+          formatSettingValue({ value: currentVal, labels: messages.queue.settings.value }),
+        ),
       })
     })
 
@@ -72,30 +76,34 @@ export const usePanelSettingsLog = () => {
       const key = commandKey as keyof QueueSettings['commands']
       const currentCmd = settings.commands?.[key]
       const prevCmd = prev.commands?.[key]
-      const commandLabel = QUEUE_COMMAND_LABELS[key]
+      const commandLabel = commandLabels[key]
 
       if (!currentCmd || !prevCmd) return
 
       if (currentCmd.name !== prevCmd.name) {
         logChange({
-          message: `${QUEUE_SETTINGS_LOG_PREFIXES.SETTING} Триггер команды "${commandLabel}" изменен с "${prevCmd.name}" на "${currentCmd.name}"`,
+          message: messages.queue.logs.triggerChanged(commandLabel, prevCmd.name, currentCmd.name),
         })
       }
 
       if (currentCmd.isModeratorOnly !== prevCmd.isModeratorOnly) {
         logChange({
-          message: `${QUEUE_SETTINGS_LOG_PREFIXES.SETTING} Доступ к команде "${currentCmd.name}" (${commandLabel}) только для модераторов - "${formatSettingValue({ value: currentCmd.isModeratorOnly })}"`,
+          message: messages.queue.logs.moderatorAccess(
+            currentCmd.name,
+            commandLabel,
+            formatSettingValue({ value: currentCmd.isModeratorOnly, labels: messages.queue.settings.value }),
+          ),
         })
       }
     })
 
     if (settings.currentGame?.key !== prev.currentGame?.key) {
-      const gameName = settings.currentGame?.key ?? QUEUE_SETTINGS_FALLBACKS.GAME
+      const gameName = settings.currentGame?.key ?? messages.queue.logs.fallbackGame
       logChange({
-        message: `${QUEUE_SETTINGS_LOG_PREFIXES.SETTING} Выбрана игра - ${gameName}`,
+        message: messages.queue.logs.gameSelected(gameName),
       })
     }
 
     prevSettingsRef.current = settings
-  }, [settings, logChange])
+  }, [settings, logChange, messages, commandLabels, notificationLabels, settingLabels])
 }

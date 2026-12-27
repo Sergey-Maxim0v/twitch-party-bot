@@ -1,4 +1,5 @@
 import type { ParsedIrcMessage } from '../types.ts'
+import { getMessages } from '../../../features/locale/store/localeStore.ts'
 
 export type MessageCallback = (message: ParsedIrcMessage) => void
 
@@ -29,7 +30,7 @@ export const createMessageEmitter = () => {
         try {
           callback(message)
         } catch (error) {
-          console.error('[MessageEmitter] Ошибка в колбэке подписчика:', error)
+          console.error(`[MessageEmitter] ${getMessages().twitchChat.logs.diagnostics.messageEmitterCallbackError}:`, error)
         }
       })
     },

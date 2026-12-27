@@ -15,6 +15,7 @@ import { useAppLogs } from '../../../features/app-logs/hooks/useAppLogs.ts'
 import { APP_LOG_SOURCES, APP_LOG_STATUSES } from '../../../features/app-logs/types.ts'
 import type { ParsedIrcMessage, PendingChatMessage } from '../types.ts'
 import { useActorUsername } from '../../../features/auth/hooks/useActorUsername.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 
 interface UseTwitchChatHistoryProps {
   client: TwitchIrcClient | null;
@@ -26,6 +27,7 @@ interface UseTwitchChatHistoryProps {
  */
 export const useTwitchChatHistory = ({ client, pendingMessagesRef }: UseTwitchChatHistoryProps) => {
   const { pushLog } = useAppLogs()
+  const { messages: localeMessages } = useLocale()
   const [messages, setMessages] = useState<ParsedIrcMessage[]>([])
   const actorUsername = useActorUsername()
 
@@ -56,7 +58,7 @@ export const useTwitchChatHistory = ({ client, pendingMessagesRef }: UseTwitchCh
 
     if (!isModAction && !isChannelEvent && !isNotice && !isSessionControl) return false
 
-    const systemLog = createSystemMessage(message)
+    const systemLog = createSystemMessage(message, localeMessages.twitchChat)
 
     if (!systemLog) return true
 
@@ -67,7 +69,7 @@ export const useTwitchChatHistory = ({ client, pendingMessagesRef }: UseTwitchCh
     })
 
     return true
-  }, [])
+  }, [localeMessages.twitchChat])
 
   /**
    * Добавляет в историю сообщение зрителя или своё сообщение, собранное из USERSTATE.

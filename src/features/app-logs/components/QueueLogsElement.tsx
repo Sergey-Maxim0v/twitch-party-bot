@@ -1,7 +1,7 @@
 import { type FC } from 'react'
 import { LuCrown, LuShield, LuMessageSquare, LuCpu } from 'react-icons/lu'
 import { APP_LOG_STATUSES, APP_LOG_SOURCES, type AppLogItem } from '../types.ts'
-import { APP_LOG_SOURCE_LABELS } from '../../../constants/app-logs.constants.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 interface QueueLogsElementProps {
   log: AppLogItem;
@@ -11,6 +11,8 @@ interface QueueLogsElementProps {
  * Атомарный компонент для отображения одного элемента лога.
  */
 export const QueueLogsElement: FC<QueueLogsElementProps> = ({ log }) => {
+  const { messages } = useLocale()
+  const sourceLabels = messages.appLogs.sources
   const timeString = new Date(log.timestamp).toLocaleTimeString()
 
   let statusClassName = 'bg-base-200/50 hover:bg-base-200/90'
@@ -24,20 +26,20 @@ export const QueueLogsElement: FC<QueueLogsElementProps> = ({ log }) => {
   }
 
   let InitiatorIcon = LuCpu
-  let tooltipText: string = APP_LOG_SOURCE_LABELS.APPLICATION
+  let tooltipText: string = sourceLabels.application
   let iconToneClassName = 'text-base-content/45'
 
   if (log.source === APP_LOG_SOURCES.STREAMER_UI) {
     InitiatorIcon = LuCrown
-    tooltipText = APP_LOG_SOURCE_LABELS.STREAMER_UI
+    tooltipText = sourceLabels.streamerUi
     iconToneClassName = 'text-primary'
   } else if (log.source === APP_LOG_SOURCES.CHAT_MODERATOR) {
     InitiatorIcon = LuShield
-    tooltipText = APP_LOG_SOURCE_LABELS.CHAT_MODERATOR
+    tooltipText = sourceLabels.chatModerator
     iconToneClassName = 'text-info'
   } else if (log.source === APP_LOG_SOURCES.CHAT_USER) {
     InitiatorIcon = LuMessageSquare
-    tooltipText = APP_LOG_SOURCE_LABELS.CHAT_USER
+    tooltipText = sourceLabels.chatUser
     iconToneClassName = 'text-secondary'
   }
 

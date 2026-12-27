@@ -1,4 +1,4 @@
-import { WEB_STORAGE_ERRORS } from '../../constants/storage.constants.ts'
+import { getMessages } from '../../features/locale/store/localeStore.ts'
 import { isPlainObject } from '../../utils/objects.ts'
 import { readWebStorage, type WebStorageKind } from './webStorage.utils.ts'
 
@@ -65,7 +65,8 @@ export const parseStoredValueSafe = <T>(kind: WebStorageKind, key: string, raw: 
   try {
     return parseStoredValue(raw, defaults)
   } catch (error) {
-    console.error(`${WEB_STORAGE_ERRORS.PARSE} по ключу "${key}" (${kind}):`, error)
+    const { errors } = getMessages().storage
+    console.error(`${errors.parse}${errors.forKey(key)} (${kind}):`, error)
     return defaults
   }
 }
@@ -98,7 +99,8 @@ export const serializeStoredValue = <T>(kind: WebStorageKind, key: string, value
   try {
     return JSON.stringify(value)
   } catch (error) {
-    console.error(`${WEB_STORAGE_ERRORS.SERIALIZE} по ключу "${key}" (${kind}):`, error)
+    const { errors } = getMessages().storage
+    console.error(`${errors.serialize}${errors.forKey(key)} (${kind}):`, error)
     return null
   }
 }

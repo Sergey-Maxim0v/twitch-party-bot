@@ -6,9 +6,8 @@ import { ChatSettings } from './ChatSettings.tsx'
 import { useLocalStorage } from '../../../hooks/useLocalStorage.ts'
 import { TWITCH_CHAT_STORAGE_KEYS } from '../../../constants/storage.constants.ts'
 import { useAuth } from '../../../features/auth/hooks/useAuth.ts'
-import { APP_LOG_STARTUP_MESSAGES } from '../../../constants/app-logs.constants.ts'
-import { TWITCH_MANUAL_MODE_UI_MESSAGES } from '../../../constants/auth.constants.ts'
 import { MANUAL_MODE_CARD_CLASS } from '../../../constants/ui.constants.ts'
+import { useLocale } from '../../../features/locale/hooks/useLocale.ts'
 import { useTwitchChat } from '../hooks/useTwitchChat.ts'
 import { useTwitchEmoteDictionary } from '../hooks/useTwitchEmoteDictionary.ts'
 
@@ -24,6 +23,7 @@ export const TwitchChat: FC = () => {
   const [highlightPointsMessages, setHighlightPointsMessages] = useLocalStorage<boolean>(TWITCH_CHAT_STORAGE_KEYS.HIGHLIGHT_MESSAGES, true)
 
   const { isAuthenticated, hasSelectedChannel, login, openChannelModal } = useAuth()
+  const { messages: localeMessages } = useLocale()
   const { messages, sendChatMessage } = useTwitchChat()
   const emoteDictionary = useTwitchEmoteDictionary()
 
@@ -47,7 +47,7 @@ export const TwitchChat: FC = () => {
           <div className={MANUAL_MODE_CARD_CLASS} role="status">
             <LuTwitch className="text-2xl text-primary shrink-0" />
             <span className="text-sm">
-              {APP_LOG_STARTUP_MESSAGES.WELCOME}
+              {localeMessages.twitchChat.manualWelcome}
             </span>
             <button
               className="btn btn-primary btn-sm flex items-center gap-2"
@@ -56,7 +56,9 @@ export const TwitchChat: FC = () => {
             >
               <LuTwitch className="text-base" />
               <span>
-                {isAuthenticated ? TWITCH_MANUAL_MODE_UI_MESSAGES.SELECT_CHANNEL : 'Войти'}
+                {isAuthenticated
+                  ? localeMessages.channel.select
+                  : localeMessages.auth.login.action}
               </span>
             </button>
           </div>

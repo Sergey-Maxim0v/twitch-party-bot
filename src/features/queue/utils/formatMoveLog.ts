@@ -2,8 +2,6 @@ import type { MutableQueueType, MoveDecision } from '../types'
 import {
   QUEUE_MOVE_LOG_MESSAGES,
   QUEUE_MOVE_LOG_POSITIONS,
-  QUEUE_TYPE_LABELS,
-  QUEUE_TYPE_LABELS_ACCUSATIVE,
 } from '../../../constants/queue.constants.ts'
 import { formatDisplacedLog } from './formatDisplacedLog.ts'
 import { getQueueByType } from './queuePlayers.utils.ts'
@@ -12,9 +10,11 @@ import { getQueueByType } from './queuePlayers.utils.ts'
 export const formatMoveLog = (
   decision: MoveDecision,
   targetQueueType: MutableQueueType,
+  queueTypeLabels: Record<MutableQueueType, string>,
+  queueTypeLabelsAccusative: Record<MutableQueueType, string>,
 ): string => {
-  const fromLabel = decision.sourceQueueType ? QUEUE_TYPE_LABELS[decision.sourceQueueType] : ''
-  const toLabel = QUEUE_TYPE_LABELS_ACCUSATIVE[targetQueueType]
+  const fromLabel = decision.sourceQueueType ? queueTypeLabels[decision.sourceQueueType] : ''
+  const toLabel = queueTypeLabelsAccusative[targetQueueType]
   const finalQueue = getQueueByType(
     decision.nextState.activeQueue,
     decision.nextState.waitingQueue,

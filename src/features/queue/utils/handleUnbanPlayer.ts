@@ -1,5 +1,6 @@
 import { APP_LOG_STATUSES } from '../../app-logs/types.ts'
 import type { HandleBanPlayerArgs } from './handleBanPlayer.ts'
+import { getMessages } from '../../locale/store/localeStore.ts'
 
 /** Аргументы разбана совпадают с баном, кроме отображаемого имени. */
 type HandleUnbanPlayerArgs = Omit<HandleBanPlayerArgs, 'displayedUsername'>
@@ -21,7 +22,7 @@ export const handleUnbanPlayer = ({
 
   if (!isExist) {
     pushLog({
-      message: `Бан-лист очереди: Ошибка, ${username} не найден в бан-листе очереди.`,
+      message: getMessages().queue.logs.banList.notFound(username),
       status: APP_LOG_STATUSES.ERROR,
       source,
       actorUsername,
@@ -33,7 +34,7 @@ export const handleUnbanPlayer = ({
   updateSettings({ banList: updatedBanList })
 
   pushLog({
-    message: `Бан-лист очереди: ${username} удален из бан-листа очереди.`,
+    message: getMessages().queue.logs.banList.unbanned(username),
     status: APP_LOG_STATUSES.WARNING,
     source,
     actorUsername,

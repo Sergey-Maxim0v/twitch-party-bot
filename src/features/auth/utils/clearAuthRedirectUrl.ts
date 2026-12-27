@@ -1,4 +1,4 @@
-import { TWITCH_SESSION_ERRORS } from '../../../constants/auth.constants.ts'
+import { getMessages } from '../../../features/locale/store/localeStore.ts'
 
 let isCleanupErrorReported = false
 
@@ -14,6 +14,6 @@ export const clearAuthRedirectUrl = (): void => {
     if (isCleanupErrorReported) return
 
     isCleanupErrorReported = true
-    console.error(TWITCH_SESSION_ERRORS.REDIRECT_CLEANUP_FAILED, error)
+    console.error(getMessages().auth.sessionErrors.redirectCleanupFailed, error)
   }
 }

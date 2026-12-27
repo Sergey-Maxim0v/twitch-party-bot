@@ -3,6 +3,7 @@ import type { TwitchNotificationState } from '../types.ts'
 import { useQueueSettings } from '../../queue-settings/hooks/useQueueSettings.ts'
 import { formatNotificationMessage } from '../utils/formatNotificationMessage.ts'
 import type { QueueNotificationContextType } from '../context/QueueNotificationInstance.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 interface UseNotificationCycleParams {
   /** Задержка между отправками, сек. */
@@ -28,6 +29,8 @@ export const useNotificationCycle = ({
   clearBuffer,
 }: UseNotificationCycleParams): UseNotificationCycleReturn => {
   const { settings } = useQueueSettings()
+  const { messages: localeMessages } = useLocale()
+  const chatMessages = localeMessages.queue.chatMessages
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isCycleActiveRef = useRef<boolean>(false)
@@ -38,6 +41,7 @@ export const useNotificationCycle = ({
     clearBuffer,
     stateRef,
     permissions: settings.chatNotificationPermissions,
+    chatMessages,
   })
 
   const tickRef = useRef<() => void>(() => {})
@@ -54,8 +58,9 @@ export const useNotificationCycle = ({
       clearBuffer,
       stateRef,
       permissions: settings.chatNotificationPermissions,
+      chatMessages,
     }
-  }, [botMessageCooldown, sendMessage, clearBuffer, stateRef, settings.chatNotificationPermissions])
+  }, [botMessageCooldown, sendMessage, clearBuffer, stateRef, settings.chatNotificationPermissions, chatMessages])
 
   useEffect(() => {
     tickRef.current = (): void => {
@@ -66,6 +71,7 @@ export const useNotificationCycle = ({
         sendMessage: currentSendFn,
         clearBuffer: currentClearFn,
         permissions: currentPermissions,
+        chatMessages: currentChatMessages,
       } = callbacksRef.current
 
       const currentState = currentRawStateRef.current
@@ -75,6 +81,7 @@ export const useNotificationCycle = ({
           permissions: currentPermissions,
           marks: settings.marks,
           prefix: settings.messagePrefix,
+          messages: currentChatMessages,
         })
         : ''
 

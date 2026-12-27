@@ -1,5 +1,4 @@
 import {
-  TWITCH_ANNOUNCEMENT_AUTHOR,
   TWITCH_IRC_COMMANDS,
   TWITCH_IRC_MSG_IDS,
   TWITCH_IRC_MSG_PARAMS,
@@ -7,25 +6,32 @@ import {
   TWITCH_IRC_TAGS,
   TWITCH_ROOM_STATE_NOTICE_IDS,
   TWITCH_ROOM_STATE_NOTICE_TEXTS,
-  TWITCH_SYSTEM_MESSAGE_AUTHOR,
 } from '../../../constants/twitch.constants.ts'
+import type { Messages } from '../../../features/locale/locales/index.ts'
 import type { ParsedIrcMessage } from '../types.ts'
+import { getChatSendError } from './chatSendErrors.ts'
+import { formatModiversaryDuration } from './formatModiversaryDuration.ts'
 import { isRoomStateInitialization, parseRoomStateRestrictions, ROOM_STATE_MESSAGE_PRIORITY } from './roomState.ts'
 
 /**
  * Создает структурированное системное сообщение на основе служебных команд Twitch.
  *
  * @param message - Входящее IRC-сообщение.
+ * @param localeMessages - Словарь текущего языка интерфейса.
  * @returns Системное сообщение или null, если команда не является системной.
  */
-export const createSystemMessage = (message: ParsedIrcMessage): ParsedIrcMessage | null => {
+export const createSystemMessage = (
+  message: ParsedIrcMessage,
+  localeMessages: Messages['twitchChat'],
+): ParsedIrcMessage | null => {
   const { command, text, tags, timestamp } = message
+  const systemMessages = localeMessages.system
 
   const buildSystemPayload = (systemText: string): ParsedIrcMessage => ({
     id: message.id,
     user: {
-      nick: TWITCH_SYSTEM_MESSAGE_AUTHOR.NICK,
-      displayName: TWITCH_SYSTEM_MESSAGE_AUTHOR.DISPLAY_NAME,
+      nick: systemMessages.author.nick,
+      displayName: systemMessages.author.displayName,
     },
     text: systemText,
     command,
@@ -36,26 +42,26 @@ export const createSystemMessage = (message: ParsedIrcMessage): ParsedIrcMessage
   })
 
   if (command === TWITCH_IRC_COMMANDS.CLEAR_CHAT && !text?.trim()) {
-    return buildSystemPayload('Чат был очищен модератором.')
+    return buildSystemPayload(systemMessages.chatCleared)
   }
 
   if (command === TWITCH_IRC_COMMANDS.CLEAR_CHAT) {
     const bannedUser = text?.trim() ?? ''
     const duration = tags[TWITCH_IRC_TAGS.BAN_DURATION]
     const actionText = duration
-      ? `Пользователь @${bannedUser} заблокирован на ${duration} сек.`
-      : `Пользователь @${bannedUser} забанен навсегда.`
+      ? systemMessages.userTimedOut(bannedUser, duration)
+      : systemMessages.userBanned(bannedUser)
 
     return buildSystemPayload(actionText)
   }
 
   if (command === TWITCH_IRC_COMMANDS.CLEAR_MSG) {
-    const targetUser = tags[TWITCH_IRC_TAGS.LOGIN] || 'Пользователь'
-    return buildSystemPayload(`Сообщение от @${targetUser} удалено.`)
+    const targetUser = tags[TWITCH_IRC_TAGS.LOGIN] || systemMessages.unknownUser
+    return buildSystemPayload(systemMessages.messageDeleted(targetUser))
   }
 
   if (command === TWITCH_IRC_COMMANDS.USER_NOTICE) {
-    return createUserNoticeMessage(message, buildSystemPayload)
+    return createUserNoticeMessage(message, buildSystemPayload, localeMessages)
   }
 
   if (command === TWITCH_IRC_COMMANDS.ROOM_STATE && isRoomStateInitialization(tags)) {
@@ -63,7 +69,7 @@ export const createSystemMessage = (message: ParsedIrcMessage): ParsedIrcMessage
   }
 
   if (command === TWITCH_IRC_COMMANDS.ROOM_STATE) {
-    const restrictions = parseRoomStateRestrictions(tags)
+    const restrictions = parseRoomStateRestrictions(tags, localeMessages.roomState)
 
     const changedRestriction = ROOM_STATE_MESSAGE_PRIORITY
       .map(tag => restrictions[tag])
@@ -84,15 +90,17 @@ export const createSystemMessage = (message: ParsedIrcMessage): ParsedIrcMessage
       return null
     }
 
-    return buildSystemPayload(text || 'Произошла системная ошибка выполнения команды чата.')
+    const sendError = getChatSendError(msgId, localeMessages.sendErrors)
+
+    return buildSystemPayload(sendError?.logMessage || text || systemMessages.noticeFallback)
   }
 
   if (command === TWITCH_IRC_COMMANDS.GLOBAL_USER_STATE) {
-    return buildSystemPayload('Глобальные метаданные учетной записи успешно синхронизированы с Twitch.')
+    return buildSystemPayload(systemMessages.globalUserState)
   }
 
   if (command === TWITCH_IRC_COMMANDS.RECONNECT) {
-    return buildSystemPayload('Получен системный запрос RECONNECT от сервера Twitch. Запускается процесс планового переподключения.')
+    return buildSystemPayload(systemMessages.reconnect)
   }
 
   return null
@@ -103,56 +111,68 @@ export const createSystemMessage = (message: ParsedIrcMessage): ParsedIrcMessage
  *
  * @param message - Входящее IRC-сообщение.
  * @param buildSystemPayload - Сборщик системного сообщения.
+ * @param localeMessages - Словарь текущего языка интерфейса.
  * @returns Системное сообщение или null, если событие не требует вывода в чат.
+ * @see https://dev.twitch.tv/docs/chat/irc/#usernotice-tags
  */
 const createUserNoticeMessage = (
   message: ParsedIrcMessage,
   buildSystemPayload: (systemText: string) => ParsedIrcMessage,
+  localeMessages: Messages['twitchChat'],
 ): ParsedIrcMessage | null => {
   const { text, tags } = message
 
   const msgId = tags[TWITCH_IRC_TAGS.MSG_ID]
-  const login = tags[TWITCH_IRC_TAGS.DISPLAY_NAME] || tags[TWITCH_IRC_TAGS.LOGIN] || 'Пользователь'
+  const systemMessages = localeMessages.system
+  const login = tags[TWITCH_IRC_TAGS.DISPLAY_NAME] || tags[TWITCH_IRC_TAGS.LOGIN] || systemMessages.unknownUser
   const userMessage = text?.trim() ? `: "${text.trim()}"` : ''
 
   if (msgId === TWITCH_IRC_MSG_IDS.SUB || msgId === TWITCH_IRC_MSG_IDS.RESUB) {
     const months = tags[TWITCH_IRC_MSG_PARAMS.CUMULATIVE_MONTHS] || TWITCH_IRC_TAG_ENABLED
-    return buildSystemPayload(`@${login} оформляет подписку! Всего месяцев: ${months}${userMessage}`)
+    return buildSystemPayload(systemMessages.subscription(login, months, userMessage))
   }
 
   if (msgId === TWITCH_IRC_MSG_IDS.SUBGIFT || msgId === TWITCH_IRC_MSG_IDS.ANONSUBGIFT) {
-    const recipient = tags[TWITCH_IRC_MSG_PARAMS.RECIPIENT_DISPLAY_NAME] || tags[TWITCH_IRC_MSG_PARAMS.RECIPIENT_USER_NAME] || 'зрителю'
-    return buildSystemPayload(`@${login} дарит подписку пользователю @${recipient}!`)
+    const recipient = tags[TWITCH_IRC_MSG_PARAMS.RECIPIENT_DISPLAY_NAME]
+      || tags[TWITCH_IRC_MSG_PARAMS.RECIPIENT_USER_NAME]
+      || systemMessages.unknownRecipient
+    return buildSystemPayload(systemMessages.subscriptionGift(login, recipient))
   }
 
   if (msgId === TWITCH_IRC_MSG_IDS.SUBMYSTERYGIFT) {
     const massGiftCount = tags[TWITCH_IRC_MSG_PARAMS.MASS_GIFT_COUNT] || TWITCH_IRC_TAG_ENABLED
-    return buildSystemPayload(`@${login} дарит ${massGiftCount} подписок сообществу канала!`)
+    return buildSystemPayload(systemMessages.communityGift(login, massGiftCount))
   }
 
   if (msgId === TWITCH_IRC_MSG_IDS.BITSBADGETIER) {
-    return buildSystemPayload(`@${login} получил новый значок за общее количество потраченных Bits!`)
+    return buildSystemPayload(systemMessages.bitsBadge(login))
   }
 
   if (msgId === TWITCH_IRC_MSG_IDS.RAID) {
     const viewerCount = tags[TWITCH_IRC_MSG_PARAMS.VIEWER_COUNT] || '0'
-    return buildSystemPayload(`Канал @${login} устраивает рейд и приводит ${viewerCount} зрителей!`)
+    return buildSystemPayload(systemMessages.raid(login, viewerCount))
   }
 
   if (msgId === TWITCH_IRC_MSG_IDS.VIEWERMILESTONE) {
     const value = tags[TWITCH_IRC_MSG_PARAMS.VALUE] || TWITCH_IRC_TAG_ENABLED
-    return buildSystemPayload(`@${login} отмечает серию просмотров: ${value} трансляций подряд!`)
+    return buildSystemPayload(systemMessages.viewerMilestone(login, value))
+  }
+
+  if (msgId === TWITCH_IRC_MSG_IDS.MODIVERSARY) {
+    const parsedMonths = Number.parseInt(tags[TWITCH_IRC_MSG_PARAMS.MOD_MONTHS] || '', 10)
+    const duration = Number.isFinite(parsedMonths) && parsedMonths > 0
+      ? formatModiversaryDuration(parsedMonths, localeMessages.modiversary)
+      : systemMessages.veryLongTime
+
+    return buildSystemPayload(systemMessages.modiversary(login, duration, userMessage))
   }
 
   if (msgId === TWITCH_IRC_MSG_IDS.ANNOUNCEMENT) {
-    const announcement = buildSystemPayload(`@${login}: ${text}`)
+    const announcement = buildSystemPayload(systemMessages.announcement(login, text || ''))
 
     return {
       ...announcement,
-      user: {
-        nick: TWITCH_ANNOUNCEMENT_AUTHOR.NICK,
-        displayName: TWITCH_ANNOUNCEMENT_AUTHOR.DISPLAY_NAME,
-      },
+      user: localeMessages.system.announcementAuthor,
       isAnnouncement: true,
       tags: {
         ...announcement.tags,
@@ -163,5 +183,5 @@ const createUserNoticeMessage = (
 
   if (!text) return null
 
-  return buildSystemPayload(`Уведомление от @${login}: ${text}`)
+  return buildSystemPayload(systemMessages.userNotice(login, text))
 }

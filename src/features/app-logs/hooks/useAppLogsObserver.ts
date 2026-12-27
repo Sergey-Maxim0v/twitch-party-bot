@@ -2,11 +2,9 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useSocketContext } from '../../../services/socket/hooks/useSocketContext.ts'
 import { useAppLogs } from './useAppLogs.ts'
 import { APP_LOG_STATUSES, APP_LOG_SOURCES, type AppLogItem } from '../types.ts'
-import { APP_LOG_STARTUP_MESSAGES, APP_LOG_SYSTEM_ACTOR } from '../../../constants/app-logs.constants.ts'
 import { TWITCH_AUTH_STAGES } from '../../../constants/auth.constants.ts'
 import {
   SOCKET_CONNECTION_STATUSES,
-  SOCKET_FAILURE_LOG_MESSAGES,
   SOCKET_FAILURE_REASONS,
   SOCKET_RECONNECT_MAX_ATTEMPTS,
   TWITCH_CHAT_ACCESS_STATUSES,
@@ -16,12 +14,15 @@ import {
 } from '../../../services/socket/types.ts'
 import { useAuth } from '../../auth/hooks/useAuth.ts'
 import { useActorUsername } from '../../auth/hooks/useActorUsername.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
+import type { Messages } from '../../locale/locales/index.ts'
 
 /** Запись журнала о системном событии. */
 type SystemLogEntry = Pick<AppLogItem, 'message' | 'status'>
 
 /** Состояние соединения, о котором формируется запись журнала. */
 interface ConnectionLogContext {
+  messages: Messages;
   status: ConnectionStatus;
   channel: string | null;
   reconnectAttempts: number | null;
@@ -35,6 +36,7 @@ interface ConnectionLogContext {
  * @returns Запись журнала или `null`, если для статуса нет сообщения.
  */
 const getConnectionLogEntry = ({
+  messages,
   status,
   channel,
   reconnectAttempts,
@@ -48,15 +50,15 @@ const getConnectionLogEntry = ({
 
     return {
       message: attempts > 0
-        ? `Повторная попытка подключения к каналу ${targetChannel} (№${attempts})...`
-        : `Подключение к каналу ${targetChannel}...`,
+        ? messages.appLogs.events.retrying(targetChannel, attempts)
+        : messages.appLogs.events.connecting(targetChannel),
       status: APP_LOG_STATUSES.SUCCESS,
     }
   }
 
   if (status === SOCKET_CONNECTION_STATUSES.CONNECTED) {
     return {
-      message: `Подключение к каналу ${targetChannel} установлено.`,
+      message: messages.appLogs.events.connected(targetChannel),
       status: APP_LOG_STATUSES.SUCCESS,
     }
   }
@@ -66,8 +68,8 @@ const getConnectionLogEntry = ({
 
     return {
       message: failureReason === SOCKET_FAILURE_REASONS.AUTH
-        ? SOCKET_FAILURE_LOG_MESSAGES.AUTH
-        : SOCKET_FAILURE_LOG_MESSAGES.LIMIT(attempts),
+        ? messages.socket.logs.authFailure
+        : messages.socket.logs.attemptsLimit(attempts),
       status: APP_LOG_STATUSES.ERROR,
     }
   }
@@ -75,8 +77,8 @@ const getConnectionLogEntry = ({
   if (status === SOCKET_CONNECTION_STATUSES.DISCONNECTED) {
     return {
       message: isIntentionallyDisconnected
-        ? `Соединение с каналом ${targetChannel} закрыто пользователем.`
-        : 'Соединение с Twitch потеряно. Запуск автоматического восстановления...',
+        ? messages.appLogs.events.disconnectedByUser(targetChannel)
+        : messages.appLogs.events.connectionLost,
       status: APP_LOG_STATUSES.ERROR,
     }
   }
@@ -89,26 +91,26 @@ const getConnectionLogEntry = ({
  *
  * @returns Запись журнала или `null`, если для статуса нет сообщения.
  */
-const getChatAccessLogEntry = (status: ChatAccessStatus, channel: string | null): SystemLogEntry | null => {
+const getChatAccessLogEntry = (status: ChatAccessStatus, channel: string | null, messages: Messages): SystemLogEntry | null => {
   const targetChannel = channel ? `@${channel}` : 'Twitch'
 
   if (status === TWITCH_CHAT_ACCESS_STATUSES.CONNECTED) {
     return {
-      message: `Чат канала ${targetChannel} подключен: бот может читать чат и отправлять сообщения.`,
+      message: messages.appLogs.events.chatConnected(targetChannel),
       status: APP_LOG_STATUSES.SUCCESS,
     }
   }
 
   if (status === TWITCH_CHAT_ACCESS_STATUSES.RESTRICTED) {
     return {
-      message: `Доступ к чату ${targetChannel} ограничен: бот может читать чат, отправка сообщений ограничена.`,
+      message: messages.appLogs.events.chatRestricted(targetChannel),
       status: APP_LOG_STATUSES.SUCCESS,
     }
   }
 
   if (status === TWITCH_CHAT_ACCESS_STATUSES.BANNED) {
     return {
-      message: `Доступ к чату ${targetChannel} заблокирован: аккаунт бота забанен на канале.`,
+      message: messages.appLogs.events.chatBanned(targetChannel),
       status: APP_LOG_STATUSES.ERROR,
     }
   }
@@ -124,6 +126,7 @@ export const useAppLogsObserver = (): void => {
   const { connectionStatus, chatAccessStatus, getClient } = useSocketContext()
   const { session, userDisplayName, isAuthenticated, isLoading, authStage } = useAuth()
   const actorUsername = useActorUsername()
+  const { messages } = useLocale()
   const { pushLog } = useAppLogs()
 
   const lastStatusRef = useRef(connectionStatus)
@@ -155,12 +158,12 @@ export const useAppLogsObserver = (): void => {
     isStartupLoggedRef.current = true
 
     pushLog({
-      message: APP_LOG_STARTUP_MESSAGES.WELCOME,
+      message: messages.appLogs.welcome,
       status: APP_LOG_STATUSES.INFO,
       source: APP_LOG_SOURCES.APPLICATION,
-      actorUsername: APP_LOG_SYSTEM_ACTOR,
+      actorUsername: messages.appLogs.systemActor,
     })
-  }, [isAuthenticated, isLoading, authStage, pushLog])
+  }, [isAuthenticated, isLoading, authStage, pushLog, messages])
 
   useEffect(() => {
     const login = session?.login
@@ -176,12 +179,12 @@ export const useAppLogsObserver = (): void => {
     lastUserRef.current = login
 
     pushLog({
-      message: `Вы вошли в аккаунт: ${userDisplayName ?? login}`,
+      message: messages.appLogs.events.signedIn(userDisplayName ?? login),
       status: APP_LOG_STATUSES.SUCCESS,
       source: APP_LOG_SOURCES.APPLICATION,
       actorUsername: userDisplayName ?? login,
     })
-  }, [session, pushLog, userDisplayName])
+  }, [session, pushLog, userDisplayName, messages])
 
   useEffect(() => {
     if (connectionStatus === lastStatusRef.current) return
@@ -190,18 +193,19 @@ export const useAppLogsObserver = (): void => {
     const client = getClient()
 
     logSystemEvent(getConnectionLogEntry({
+      messages,
       status: connectionStatus,
       channel: client.currentChannel,
       reconnectAttempts: client.reconnectAttempts,
       failureReason: client.failureReason,
       isIntentionallyDisconnected: client.isIntentionallyDisconnected,
     }))
-  }, [connectionStatus, logSystemEvent, getClient])
+  }, [connectionStatus, logSystemEvent, getClient, messages])
 
   useEffect(() => {
     if (chatAccessStatus === lastChatAccessRef.current) return
     lastChatAccessRef.current = chatAccessStatus
 
-    logSystemEvent(getChatAccessLogEntry(chatAccessStatus, getClient().currentChannel))
-  }, [chatAccessStatus, logSystemEvent, getClient])
+    logSystemEvent(getChatAccessLogEntry(chatAccessStatus, getClient().currentChannel, messages))
+  }, [chatAccessStatus, logSystemEvent, getClient, messages])
 }

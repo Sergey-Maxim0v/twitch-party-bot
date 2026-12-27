@@ -1,11 +1,13 @@
 import { type FC, type KeyboardEvent, useRef } from 'react'
 import { QUEUE_COMMAND_NAME_MAX_LENGTH } from '../../../constants/queue.constants.ts'
 import {
+  SETTINGS_CHECKBOX_BASE_CLASS,
   SETTINGS_INPUT_CLASS,
   SETTINGS_INPUT_ERROR_CLASS,
   SETTINGS_VALIDATION_ERROR_CLASS,
 } from '../../../constants/ui.constants.ts'
 import { useSyncedInput } from '../../../hooks/useSyncedInput.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 interface SettingsCommandInputProps {
   label: string;
@@ -35,6 +37,7 @@ export const SettingsCommandInput: FC<SettingsCommandInputProps> = ({
   className = '',
   validate,
 }) => {
+  const { messages } = useLocale()
   const [localValue, setLocalValue] = useSyncedInput(commandValue, String)
   const rejectedValueRef = useRef<string | null>(null)
 
@@ -91,7 +94,7 @@ export const SettingsCommandInput: FC<SettingsCommandInputProps> = ({
           onBlur={handleSave}
           onChange={e => handleInputChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="!команда"
+          placeholder={messages.queue.settings.command.placeholder}
           type="text"
           value={localValue}
         />
@@ -99,18 +102,18 @@ export const SettingsCommandInput: FC<SettingsCommandInputProps> = ({
           className={`label cursor-pointer flex items-center gap-1.5 py-0 px-1 shrink-0 ${
             disabled ? 'cursor-not-allowed' : ''
           }`}
-          title="Только для модераторов"
+          title={messages.queue.settings.command.moderatorOnly}
         >
           <span
             className={`label-text text-xs font-medium select-none ${
               disabled ? 'text-base-content/30' : 'text-base-content/50'
             }`}
           >
-            Мод
+            {messages.queue.settings.command.moderatorShort}
           </span>
           <input
             checked={isModeratorValue}
-            className="checkbox checkbox-primary checkbox-xs shrink-0 focus:input-primary focus:outline-none"
+            className={`${SETTINGS_CHECKBOX_BASE_CLASS} checkbox-xs`}
             disabled={disabled}
             onChange={e => {
               onModeratorChange(e.target.checked)

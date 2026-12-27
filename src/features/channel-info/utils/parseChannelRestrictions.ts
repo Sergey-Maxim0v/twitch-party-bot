@@ -1,5 +1,6 @@
 import { TWITCH_ROOM_STATE_TAGS } from '../../../constants/twitch.constants.ts'
 import { parseRoomStateRestrictions } from '../../../services/twitch/utils/roomState.ts'
+import type { Messages } from '../../locale/locales/index.ts'
 import type { ChannelRestriction } from '../types'
 
 /**
@@ -14,24 +15,16 @@ const RESTRICTION_ORDER = [
 ] as const
 
 /**
- * Короткие названия ограничений доступа к чату.
- */
-const RESTRICTION_TITLES: Record<string, string> = {
-  [TWITCH_ROOM_STATE_TAGS.SUBS_ONLY]: 'Только подписчики',
-  [TWITCH_ROOM_STATE_TAGS.EMOTE_ONLY]: 'Только смайлы',
-  [TWITCH_ROOM_STATE_TAGS.FOLLOWERS_ONLY]: 'Только фолловеры',
-  [TWITCH_ROOM_STATE_TAGS.SLOW]: 'Медленный режим',
-  [TWITCH_ROOM_STATE_TAGS.R9K]: 'Уникальные сообщения',
-}
-
-/**
  * Собирает список активных ограничений доступа к чату из накопленных тегов ROOMSTATE.
  *
  * @param roomTags - Накопленные теги состояния комнаты.
  * @returns Список активных ограничений в порядке вывода.
  */
-export const parseChannelRestrictions = (roomTags: Record<string, string>): ChannelRestriction[] => {
-  const restrictions = parseRoomStateRestrictions(roomTags)
+export const parseChannelRestrictions = (
+  roomTags: Record<string, string>,
+  messages: Messages['twitchChat']['roomState'],
+): ChannelRestriction[] => {
+  const restrictions = parseRoomStateRestrictions(roomTags, messages)
 
   return RESTRICTION_ORDER.flatMap(tag => {
     const restriction = restrictions[tag]
@@ -40,8 +33,9 @@ export const parseChannelRestrictions = (roomTags: Record<string, string>): Chan
 
     return [{
       tag,
-      title: RESTRICTION_TITLES[tag] ?? tag,
+      title: tag,
       description: restriction.description,
+      ...(tag === TWITCH_ROOM_STATE_TAGS.SLOW ? { duration: Number.parseInt(roomTags[tag] ?? '', 10) || 0 } : {}),
     }]
   })
 }

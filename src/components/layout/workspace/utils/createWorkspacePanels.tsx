@@ -1,10 +1,13 @@
+import { Suspense } from 'react'
 import { CollapsiblePanel } from '../../panel/CollapsiblePanel.tsx'
 import { ErrorBoundary } from '../../../error-boundary/components/ErrorBoundary.tsx'
-import { QueueSettingsPanel } from '../../../../features/queue-settings/components/QueueSettingsPanel.tsx'
-import { QueueLogsPanel } from '../../../../features/app-logs/components/QueueLogsPanel.tsx'
-import { QueuePanel } from '../../../../features/queue/components/QueuePanel.tsx'
-import { TwitchChat } from '../../../../services/twitch/components/TwitchChat.tsx'
-import { WORKSPACE_PANEL_TITLES } from '../../../../constants/layout.constants.ts'
+import {
+  QueueLogsPanel,
+  QueuePanel,
+  QueueSettingsPanel,
+  TwitchChat,
+} from '../LazyWorkspacePanels.tsx'
+import type { Messages } from '../../../../features/locale/locales/index.ts'
 import type { WorkspaceDirections } from '../../panel/utils/getPanelDirections.ts'
 import type { UseWorkspacePanelProps } from '../hooks/useWorkspacePanels.ts'
 import { type PanelKey, resolvePanelToggle } from './resolvePanelToggle.ts'
@@ -14,6 +17,8 @@ interface CreateWorkspacePanelProps extends UseWorkspacePanelProps {
   panelStyle: string;
   /** Направления раскладки панелей. */
   directions: WorkspaceDirections;
+  /** Локализованные заголовки панелей. */
+  panelTitles: Messages['panel']['titles'];
 }
 
 /**
@@ -22,6 +27,7 @@ interface CreateWorkspacePanelProps extends UseWorkspacePanelProps {
 export const createWorkspacePanels = ({
   panelStyle,
   directions,
+  panelTitles,
   currentBreakpoint,
   isOpenSettings,
   isOpenQueue,
@@ -59,10 +65,12 @@ export const createWorkspacePanels = ({
       direction={directions.settings}
       isOpen={isOpenSettings}
       onToggle={toggleSettings}
-      title={WORKSPACE_PANEL_TITLES.SETTINGS}
+      title={panelTitles.settings}
     >
-      <ErrorBoundary compact label={WORKSPACE_PANEL_TITLES.SETTINGS}>
-        <QueueSettingsPanel />
+      <ErrorBoundary compact label={panelTitles.settings}>
+        <Suspense fallback={null}>
+          <QueueSettingsPanel />
+        </Suspense>
       </ErrorBoundary>
     </CollapsiblePanel>
   )
@@ -73,10 +81,12 @@ export const createWorkspacePanels = ({
       direction={directions.logs}
       isOpen={isOpenLogs}
       onToggle={toggleLogs}
-      title={WORKSPACE_PANEL_TITLES.LOGS}
+      title={panelTitles.logs}
     >
-      <ErrorBoundary compact label={WORKSPACE_PANEL_TITLES.LOGS}>
-        <QueueLogsPanel />
+      <ErrorBoundary compact label={panelTitles.logs}>
+        <Suspense fallback={null}>
+          <QueueLogsPanel />
+        </Suspense>
       </ErrorBoundary>
     </CollapsiblePanel>
   )
@@ -87,10 +97,12 @@ export const createWorkspacePanels = ({
       direction={directions.queue}
       isOpen={isOpenQueue}
       onToggle={toggleQueue}
-      title={WORKSPACE_PANEL_TITLES.QUEUE}
+      title={panelTitles.queue}
     >
-      <ErrorBoundary compact label={WORKSPACE_PANEL_TITLES.QUEUE}>
-        <QueuePanel />
+      <ErrorBoundary compact label={panelTitles.queue}>
+        <Suspense fallback={null}>
+          <QueuePanel />
+        </Suspense>
       </ErrorBoundary>
     </CollapsiblePanel>
   )
@@ -101,10 +113,12 @@ export const createWorkspacePanels = ({
       direction={directions.chat}
       isOpen={isOpenChat}
       onToggle={toggleChat}
-      title={WORKSPACE_PANEL_TITLES.CHAT}
+      title={panelTitles.chat}
     >
-      <ErrorBoundary compact label={WORKSPACE_PANEL_TITLES.CHAT}>
-        <TwitchChat />
+      <ErrorBoundary compact label={panelTitles.chat}>
+        <Suspense fallback={null}>
+          <TwitchChat />
+        </Suspense>
       </ErrorBoundary>
     </CollapsiblePanel>
   )

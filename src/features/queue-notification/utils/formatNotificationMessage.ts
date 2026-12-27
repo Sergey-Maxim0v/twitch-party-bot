@@ -3,10 +3,8 @@ import { formatNotificationPart } from './formatNotificationPart.ts'
 import { formatPrefixedMessage } from './formatPrefixedMessage.ts'
 import type { TwitchNotificationState } from '../types.ts'
 import type { QueueSettings } from '../../queue-settings/types.ts'
-import {
-  QUEUE_CHAT_MESSAGE_SEPARATOR,
-  QUEUE_NOTIFICATION_PART_TITLES,
-} from '../../../constants/queue.constants.ts'
+import { QUEUE_CHAT_MESSAGE_SEPARATOR } from '../../../constants/queue.constants.ts'
+import type { Messages } from '../../locale/locales/index.ts'
 import { fitChatMessage } from '../../../services/twitch/utils/fitChatMessage.ts'
 
 interface FormatNotificationMessageArgs extends Pick<QueueSettings, 'marks'> {
@@ -16,6 +14,8 @@ interface FormatNotificationMessageArgs extends Pick<QueueSettings, 'marks'> {
   permissions: QueueSettings['chatNotificationPermissions'];
   /** Префикс автоматических сообщений. */
   prefix: QueueSettings['messagePrefix'];
+  /** Переводы сообщений бота для текущего языка интерфейса. */
+  messages: Messages['queue']['chatMessages'];
 }
 
 /**
@@ -26,38 +26,40 @@ export const formatNotificationMessage = ({
   permissions,
   marks,
   prefix,
+  messages,
 }: FormatNotificationMessageArgs): string => {
+  const { notificationPartTitles } = messages
   const { joined, waiting, deleted, movedToActive, movedToWaiting, denied } = state
   const { onMemberAdd, onMemberRemove, onMemberMove } = permissions
 
   const groups = [
     {
-      title: QUEUE_NOTIFICATION_PART_TITLES.JOINED,
+      title: notificationPartTitles.joined,
       members: Array.from(joined).map(nick => formatMember({ mark: marks.active, nickname: nick })),
       enabled: onMemberAdd,
     },
     {
-      title: QUEUE_NOTIFICATION_PART_TITLES.WAITING,
+      title: notificationPartTitles.waiting,
       members: Array.from(waiting).map(nick => formatMember({ mark: marks.waiting, nickname: nick })),
       enabled: onMemberAdd,
     },
     {
-      title: QUEUE_NOTIFICATION_PART_TITLES.DELETED,
+      title: notificationPartTitles.deleted,
       members: Array.from(deleted).map(nick => formatMember({ mark: marks.removed, nickname: nick })),
       enabled: onMemberRemove,
     },
     {
-      title: QUEUE_NOTIFICATION_PART_TITLES.MOVED_TO_ACTIVE,
+      title: notificationPartTitles.movedToActive,
       members: Array.from(movedToActive).map(nick => formatMember({ mark: marks.active, nickname: nick })),
       enabled: onMemberMove,
     },
     {
-      title: QUEUE_NOTIFICATION_PART_TITLES.MOVED_TO_WAITING,
+      title: notificationPartTitles.movedToWaiting,
       members: Array.from(movedToWaiting).map(nick => formatMember({ mark: marks.waiting, nickname: nick })),
       enabled: onMemberMove,
     },
     {
-      title: QUEUE_NOTIFICATION_PART_TITLES.DENIED,
+      title: notificationPartTitles.denied,
       members: Array.from(denied).map(nick => formatMember({ mark: marks.removed, nickname: nick })),
       enabled: onMemberAdd,
     },

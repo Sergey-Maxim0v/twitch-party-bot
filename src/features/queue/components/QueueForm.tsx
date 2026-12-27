@@ -5,14 +5,21 @@ import { useActorUsername } from '../../auth/hooks/useActorUsername.ts'
 import { APP_LOG_SOURCES } from '../../app-logs/types.ts'
 import { QUEUE_PLAYER_SOURCE, type QueuePlayerFormData } from '../types.ts'
 import { QueueRoleToggle } from './QueueRoleToggle.tsx'
-import { PANEL_TEXT_INPUT_PLACEHOLDER_CLASS, PANEL_TEXT_INPUT_SURFACE_CLASS } from '../../../constants/ui.constants.ts'
+import {
+  PANEL_ACTION_BUTTON_BASE_CLASS,
+  PANEL_SUBTLE_PRIMARY_BUTTON_CLASS,
+  PANEL_TEXT_INPUT_PLACEHOLDER_CLASS,
+  PANEL_TEXT_INPUT_SURFACE_CLASS,
+} from '../../../constants/ui.constants.ts'
 import type { ClassNameProps } from '../../../types/common.types.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 /**
  * Форма ручного добавления игрока в очередь.
  */
 export const QueueForm: FC<ClassNameProps> = ({ className = '' }) => {
   const { addPlayerToQueue } = useQueue()
+  const { messages } = useLocale()
   const actorUsername = useActorUsername('')
 
   const [username, setUsername] = useState<string>('')
@@ -66,12 +73,12 @@ export const QueueForm: FC<ClassNameProps> = ({ className = '' }) => {
         >
           <LuUserRound className="h-3.5 w-3.5 shrink-0 text-base-content/50" />
           <input
-            aria-label="Никнейм Twitch"
+            aria-label={messages.queue.form.usernameAria}
             autoComplete="off"
             className={`grow border-0 bg-transparent p-0 outline-none
               focus:outline-none ${PANEL_TEXT_INPUT_PLACEHOLDER_CLASS}`}
             onChange={e => setUsername(e.target.value)}
-            placeholder="Никнейм Twitch..."
+            placeholder={messages.queue.form.usernamePlaceholder}
             required
             type="text"
             value={username}
@@ -85,12 +92,12 @@ export const QueueForm: FC<ClassNameProps> = ({ className = '' }) => {
         >
           <LuMessageSquare className="h-3.5 w-3.5 shrink-0 text-base-content/50" />
           <input
-            aria-label="Сообщение или игровой ник"
+            aria-label={messages.queue.form.messageAria}
             autoComplete="off"
             className={`grow border-0 bg-transparent p-0 outline-none
               focus:outline-none ${PANEL_TEXT_INPUT_PLACEHOLDER_CLASS}`}
             onChange={e => setMessageText(e.target.value)}
-            placeholder="Сообщение или игровой ник..."
+            placeholder={messages.queue.form.messagePlaceholder}
             type="text"
             value={messageText}
           />
@@ -98,22 +105,19 @@ export const QueueForm: FC<ClassNameProps> = ({ className = '' }) => {
       </div>
 
       <div className="flex flex-row items-center gap-1.5">
-        <QueueRoleToggle checked={isMod} label="Mod" onChange={setIsMod} toggleClassName="toggle-success" />
-        <QueueRoleToggle checked={isSub} label="Sub" onChange={setIsSub} toggleClassName="toggle-primary" />
+        <QueueRoleToggle checked={isMod} label={messages.queue.player.moderator} onChange={setIsMod} toggleClassName="toggle-success" />
+        <QueueRoleToggle checked={isSub} label={messages.queue.player.subscriber} onChange={setIsSub} toggleClassName="toggle-primary" />
         <QueueRoleToggle checked={isVip} label="VIP" onChange={setIsVip} toggleClassName="toggle-warning" />
       </div>
 
       <button
-        className="btn btn-primary btn-sm h-9 min-h-9 w-full gap-2 rounded-xl border border-transparent font-semibold
-          shadow-sm shadow-primary/20 transition-all duration-200 hover:shadow-md hover:brightness-105
-          active:scale-[0.99] disabled:border-base-300/70 disabled:bg-base-100/40
-          disabled:text-base-content/50 disabled:shadow-none"
+        className={`${PANEL_ACTION_BUTTON_BASE_CLASS} btn-block h-9 min-h-9 w-full ${PANEL_SUBTLE_PRIMARY_BUTTON_CLASS} disabled:border-base-300/70 disabled:bg-base-100/40 disabled:text-base-content/50 disabled:shadow-none`}
         disabled={!username.trim()}
         onClick={handleAddPlayer}
         type="submit"
       >
         <LuUserRoundPlus className="h-4 w-4 shrink-0" />
-        <span>Добавить в очередь</span>
+        <span>{messages.queue.form.add}</span>
       </button>
     </form>
   )

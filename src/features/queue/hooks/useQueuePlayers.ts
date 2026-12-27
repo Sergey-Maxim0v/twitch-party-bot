@@ -23,6 +23,7 @@ import { useQueueSettings } from '../../queue-settings/hooks/useQueueSettings.ts
 import { useQueueNotification } from '../../queue-notification/hooks/useQueueNotification.ts'
 import { notifyDisplacedPlayers } from '../../queue-notification/utils/notifyDisplacedPlayers.ts'
 import { QUEUE_JOIN_STATUSES } from '../../../constants/queue.constants.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 
 interface UseQueuePlayersArgs extends QueueStateAccess {
   isQueueOpen: boolean;
@@ -40,6 +41,7 @@ export const useQueuePlayers = ({
   balanceQueues,
 }: UseQueuePlayersArgs) => {
   const { settings, updateSettings } = useQueueSettings()
+  const { messages } = useLocale()
   const {
     addJoinedUser,
     addWaitingUser,
@@ -83,17 +85,29 @@ export const useQueuePlayers = ({
   ])
 
   const removePlayerFromQueue = useCallback((args: RemoveQueuePlayerArgs) => {
-    const result = handleRemovePlayer({ ...args, getState, setState, pushLog })
+    const result = handleRemovePlayer({
+      ...args,
+      getState,
+      setState,
+      pushLog,
+      queueTypeLabelsLocative: messages.queue.typeLabelsLocative,
+    })
 
     if (result.isRemoved) {
       addDeletedUser(result.playerName)
     }
 
     balanceAfterChange(args)
-  }, [getState, setState, pushLog, addDeletedUser, balanceAfterChange])
+  }, [getState, setState, pushLog, addDeletedUser, balanceAfterChange, messages.queue.typeLabelsLocative])
 
   const removePlayerFromAllQueues = useCallback((args: RemovePlayerEverywhereArgs): QueueActionLog => {
-    const result = handleRemovePlayerFromAll({ ...args, getState, setState, pushLog })
+    const result = handleRemovePlayerFromAll({
+      ...args,
+      getState,
+      setState,
+      pushLog,
+      queueTypeLabels: messages.queue.typeLabels,
+    })
 
     if (result.isRemoved) {
       addDeletedUser(result.playerName)
@@ -102,7 +116,7 @@ export const useQueuePlayers = ({
     balanceAfterChange(args)
 
     return result
-  }, [getState, setState, pushLog, addDeletedUser, balanceAfterChange])
+  }, [getState, setState, pushLog, addDeletedUser, balanceAfterChange, messages.queue.typeLabels])
 
   const banPlayerFromQueue = useCallback((args: BanQueuePlayerArgs) => {
     const { userId = '', source, actorUsername, username, displayedUsername } = args
@@ -123,6 +137,9 @@ export const useQueuePlayers = ({
       getState,
       setState,
       pushLog,
+      queueTypeLabels: messages.queue.typeLabels,
+      queueTypeLabelsLocative: messages.queue.typeLabelsLocative,
+      queueTypeLabelsAccusative: messages.queue.typeLabelsAccusative,
     })
 
     if (decision.isNoop) return
@@ -152,6 +169,9 @@ export const useQueuePlayers = ({
     addMovedToWaitingUser,
     addDeletedUser,
     balanceAfterChange,
+    messages.queue.typeLabels,
+    messages.queue.typeLabelsLocative,
+    messages.queue.typeLabelsAccusative,
   ])
 
   return {

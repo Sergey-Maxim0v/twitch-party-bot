@@ -1,11 +1,8 @@
 import { type FC, useEffect, useRef } from 'react'
 import { LuDownload } from 'react-icons/lu'
-import {
-  PWA_INSTRUCTION_STEPS,
-  PWA_INSTRUCTION_TITLE_ID,
-  PWA_INSTALL_UI_MESSAGES,
-} from '../../../constants/pwa.constants.ts'
+import { PWA_INSTRUCTION_TITLE_ID } from '../../../constants/pwa.constants.ts'
 import { useEscapeKey } from '../../../hooks/useEscapeKey.ts'
+import { useLocale } from '../../locale/hooks/useLocale.ts'
 import type { PwaInstructionPlatform } from '../types'
 
 interface InstallInstructionsModalProps {
@@ -18,6 +15,7 @@ interface InstallInstructionsModalProps {
  */
 export const InstallInstructionsModal: FC<InstallInstructionsModalProps> = ({ onClose, platform }) => {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const { messages } = useLocale()
 
   useEscapeKey(onClose)
 
@@ -25,7 +23,7 @@ export const InstallInstructionsModal: FC<InstallInstructionsModalProps> = ({ on
     closeButtonRef.current?.focus()
   }, [])
 
-  const steps = PWA_INSTRUCTION_STEPS[platform]
+  const steps = messages.pwa.steps[platform]
 
   return (
     <div
@@ -41,7 +39,7 @@ export const InstallInstructionsModal: FC<InstallInstructionsModalProps> = ({ on
           </div>
 
           <h3 className="font-bold text-lg text-base-content" id={PWA_INSTRUCTION_TITLE_ID}>
-            {PWA_INSTALL_UI_MESSAGES.INSTRUCTIONS_TITLE}
+            {messages.pwa.instructionsTitle}
           </h3>
         </div>
 
@@ -58,7 +56,7 @@ export const InstallInstructionsModal: FC<InstallInstructionsModalProps> = ({ on
             ref={closeButtonRef}
             type="button"
           >
-            {PWA_INSTALL_UI_MESSAGES.INSTRUCTIONS_CLOSE}
+            {messages.pwa.instructionsClose}
           </button>
         </div>
       </div>

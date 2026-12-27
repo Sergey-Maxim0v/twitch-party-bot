@@ -1,4 +1,5 @@
-import { ERROR_SOURCES, ERROR_STORAGE_KEY, ERROR_STORAGE_LIMIT } from '../constants/error.constants.ts'
+import { ERROR_STORAGE_KEY, ERROR_STORAGE_LIMIT } from '../constants/error.constants.ts'
+import { getMessages } from '../features/locale/store/localeStore.ts'
 import { parseStoredValueSafe, serializeStoredValue } from '../hooks/utils/storage.utils.ts'
 import { readWebStorage, writeWebStorage } from '../hooks/utils/webStorage.utils.ts'
 
@@ -125,7 +126,7 @@ export const readErrorTrail = (current?: ErrorRecord | null): ErrorRecord[] => {
 const handleWindowError = (event: ErrorEvent): void => {
   if (!event.error) return
 
-  reportError(event.error, ERROR_SOURCES.WINDOW)
+  reportError(event.error, getMessages().error.sources.window)
 }
 
 /**
@@ -134,7 +135,7 @@ const handleWindowError = (event: ErrorEvent): void => {
  * @param event - Событие отклонённого промиса.
  */
 const handleUnhandledRejection = (event: PromiseRejectionEvent): void => {
-  reportError(event.reason, ERROR_SOURCES.PROMISE)
+  reportError(event.reason, getMessages().error.sources.promise)
 }
 
 /**

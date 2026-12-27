@@ -140,7 +140,7 @@ const getGameRegex = (key: QueueGameKey): RegExp | null => {
 
     return regex
   } catch (error) {
-    console.error(QUEUE_INVALID_GAME_PATTERN_LOG, error)
+    console.error(QUEUE_INVALID_GAME_PATTERN_LOG(), error)
     return null
   }
 }
